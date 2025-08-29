@@ -40,6 +40,64 @@ export const socialApi = {
     return data;
   },
 
+  async getProfileByUsername(username:string) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('username', username)
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async updateProfile(profile: { id: string; display_name?: string; bio?: string, avatar_url?: string }) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({
+        display_name: profile.display_name,
+        bio: profile.bio,
+        avatar_url: profile.avatar_url,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', profile.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async uploadAvatar(file: File) {
+    const user = await this.getCurrentUser();
+    if (!user) throw new Error('User not found');
+
+    const fileName = `${user.id}/${Date.now()}-${file.name}`;
+    const { data, error } = await supabase.storage
+      .from('avatars')
+      .upload(fileName, file);
+
+    if (error) throw error;
+
+    const { data: { publicUrl } } = supabase.storage
+      .from('avatars')
+      .getPublicUrl(data.path);
+
+    return publicUrl;
+  },
+
+  async getVirtualRoomByUserId(userId: string) {
+    const { data, error } = await supabase
+      .from('virtual_rooms')
+      .select('id')
+      .eq('user_id', userId)
+      .limit(1)
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
   // Likes
   async likePost(postId: string) {
     const { data, error } = await supabase.functions.invoke('like-post', {
@@ -178,7 +236,7 @@ export const socialApi = {
         data: {
           full_name: fullName
         },
-        emailRedirectTo: `${window.location.protocol}//${window.location.host}/auth/callback`
+        emailRedirectTo: `http://localhost:5173/auth/callback`
       }
     });
     

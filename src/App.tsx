@@ -22,7 +22,7 @@ import { VirtualRoomEditorPage } from './pages/rooms/VirtualRoomEditorPage';
 import { VirtualRoomViewPage } from './pages/rooms/VirtualRoomViewPage';
 import { CreatorStudioPage } from './pages/studio/CreatorStudioPage';
 import { AnalyticsPage } from './pages/analytics/AnalyticsPage';
-import { ProfilePage } from './pages/profile/ProfilePage';
+import UserProfilePage from './pages/profile/UserProfilePage';
 import { SettingsPage } from './pages/settings/SettingsPage';
 import SocialFeedPage from './pages/social/SocialFeedPage';
 import MessagesPage from './pages/messages/MessagesPage';
@@ -141,10 +141,10 @@ function App() {
                   </ProtectedRoute>
                 } />
                 
-                <Route path="/profile" element={
+                <Route path="/profile/:username" element={
                   <ProtectedRoute>
                     <Layout>
-                      <ProfilePage />
+                      <UserProfilePage />
                     </Layout>
                   </ProtectedRoute>
                 } />
