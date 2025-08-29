@@ -109,6 +109,61 @@ describe('UserProfilePage', () => {
     });
   });
 
+  it('opens the theme selection modal and updates the theme', async () => {
+    vi.mocked(useAuth).mockReturnValue({ profile: { username: 'testuser', id: '1' } });
+    const initialTheme = { id: 'theme-1', profile_id: 'profile-1', theme_name: 'Zen Garden', background_value: '#FFFFFF', accent_color: '#6366f1' };
+    (socialApi.getThemeByProfileId as jest.Mock).mockResolvedValue(initialTheme);
+    const updatedTheme = { ...initialTheme, theme_name: 'Neon City', background_value: '#1A202C', accent_color: '#F50057' };
+    (socialApi.updateTheme as jest.Mock).mockResolvedValue(updatedTheme);
+
+    render(
+      <Router>
+        <UserProfilePage />
+      </Router>
+    );
+
+    // Wait for initial theme to be loaded
+    await waitFor(() => {
+      expect(screen.getByText('@testuser').parentElement.parentElement.parentElement.parentElement.parentElement.parentElement).toHaveStyle({ backgroundColor: 'rgb(255, 255, 255)' });
+    });
+
+    // Open the theme modal
+    await waitFor(() => {
+      fireEvent.click(screen.getByText('Customize Theme'));
+    });
+
+    // Check if modal is open
+    await waitFor(() => {
+        expect(screen.getByText('CUSTOMIZE YOUR SPACE')).toBeInTheDocument();
+    });
+
+    // Select a new theme
+    await waitFor(() => {
+        fireEvent.click(screen.getByText('Neon City'));
+    });
+
+    // Save the new theme
+    await waitFor(() => {
+        fireEvent.click(screen.getByText('SAVE & EXIT'));
+    });
+
+    // Check that updateTheme was called
+    await waitFor(() => {
+        expect(socialApi.updateTheme).toHaveBeenCalled();
+    });
+
+    // Check that the theme is updated on the page
+    await waitFor(() => {
+        const pageContainer = screen.getByText('@testuser').parentElement.parentElement.parentElement.parentElement.parentElement.parentElement;
+        expect(pageContainer).toHaveStyle({ backgroundColor: 'var(--background-color)' });
+        // Note: Testing CSS variables directly is tricky in JSDOM.
+        // This checks that the style attribute is being set, which is a good indication.
+        // A more robust test would require a full browser environment.
+        const customizeButton = screen.getByText('Customize Theme');
+        expect(customizeButton).toHaveStyle({ backgroundColor: 'var(--accent-color)' });
+    });
+  });
+
   it('opens the edit profile modal when the "Edit Profile" button is clicked', async () => {
     vi.mocked(useAuth).mockReturnValue({ profile: { username: 'testuser', id: '1' } });
     render(

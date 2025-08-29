@@ -40,6 +40,37 @@ export const socialApi = {
     return data;
   },
 
+  async getThemeByProfileId(profileId: string) {
+    const { data, error } = await supabase
+      .from('profile_themes')
+      .select('*')
+      .eq('profile_id', profileId)
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async updateTheme(themeData: any) {
+    const { data, error } = await supabase
+      .from('profile_themes')
+      .update({
+        theme_name: themeData.theme_name,
+        background_type: themeData.background_type,
+        background_value: themeData.background_value,
+        accent_color: themeData.accent_color,
+        font_combination: themeData.font_combination,
+        layout_density: themeData.layout_density,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', themeData.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
   async getProfileByUsername(username:string) {
     const { data, error } = await supabase
       .from('profiles')
