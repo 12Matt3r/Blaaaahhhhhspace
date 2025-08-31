@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Heart, MessageCircle, Repeat, Share, Bookmark, MoreHorizontal, Eye, MapPin } from 'lucide-react';
 import { Post, SocialUser } from '@/types/social';
 import { useSocial } from '@/hooks/useSocial';
-import { formatRelativeTime } from '@/utils/helpers';
+import { formatRelativeTime } from '@/lib/utils';
 import { toast } from 'react-hot-toast';
 
 interface PostCardProps {

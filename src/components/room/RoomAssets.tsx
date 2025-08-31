@@ -210,7 +210,7 @@ const RoomAsset: React.FC<RoomAssetProps> = ({
 
     // Handle computer workstation assets specially
     if (asset.interaction_type === 'computer_interface' || 
-        asset.asset_library.subcategory === 'computer_workstation') {
+        asset.asset_library.category === 'computer_workstation') {
       return (
         <Computer3DAsset
           position={position}

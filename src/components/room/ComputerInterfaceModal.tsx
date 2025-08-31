@@ -9,7 +9,7 @@ import {
   XMarkIcon,
   ComputerDesktopIcon,
   CubeIcon,
-  BrushIcon,
+  PaintBrushIcon,
   ChartBarIcon,
   Cog6ToothIcon,
   SparklesIcon,
@@ -347,7 +347,7 @@ export const ComputerInterfaceModal: React.FC<ComputerInterfaceModalProps> = ({
                 <span>Room Designer</span>
               </div>
               <div className="flex items-center space-x-2">
-                <BrushIcon className="w-4 h-4" />
+                <PaintBrushIcon className="w-4 h-4" />
                 <span>Content Studio</span>
               </div>
               <div className="flex items-center space-x-2">
