@@ -2,9 +2,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import ProfileBuilder from '../../components/profile/ProfileBuilder';
-import WidgetLibrary from '../../components/profile/WidgetLibrary';
-import WidgetRenderer from '../../components/profile/WidgetRenderer';
+import { ProfileBuilder } from '../../components/profile/ProfileBuilder';
+import { WidgetLibrary } from '../../components/profile/WidgetLibrary';
+import { WidgetRenderer } from '../../components/profile/WidgetRenderer';
+
+const mockSave = vi.fn();
+vi.mock('../../hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: { id: 'user-1' },
+    loading: false,
+    updateProfile: mockSave,
+  }),
+}));
 
 const mockProfile = {
   id: '1',

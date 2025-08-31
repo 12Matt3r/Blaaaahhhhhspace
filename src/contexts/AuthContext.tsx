@@ -12,7 +12,7 @@ interface AuthContextType {
   signOut: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -70,13 +70,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Auth methods
   async function signIn(email: string, password: string) {
-    const result = await socialApi.signIn(email, password);
-    return result;
+    await socialApi.signIn(email, password);
   }
 
   async function signUp(email: string, password: string, fullName?: string) {
-    const result = await socialApi.signUp(email, password, fullName);
-    return result;
+    await socialApi.signUp(email, password, fullName);
   }
 
   async function signOut() {

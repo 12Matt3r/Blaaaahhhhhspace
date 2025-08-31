@@ -35,21 +35,46 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 // Mock Supabase
+const supabaseMock = {
+  from: vi.fn().mockReturnThis(),
+  select: vi.fn().mockReturnThis(),
+  insert: vi.fn().mockReturnThis(),
+  update: vi.fn().mockReturnThis(),
+  delete: vi.fn().mockReturnThis(),
+  upsert: vi.fn().mockReturnThis(),
+  eq: vi.fn().mockReturnThis(),
+  neq: vi.fn().mockReturnThis(),
+  gt: vi.fn().mockReturnThis(),
+  gte: vi.fn().mockReturnThis(),
+  lt: vi.fn().mockReturnThis(),
+  lte: vi.fn().mockReturnThis(),
+  like: vi.fn().mockReturnThis(),
+  in: vi.fn().mockReturnThis(),
+  is: vi.fn().mockReturnThis(),
+  contains: vi.fn().mockReturnThis(),
+  containedBy: vi.fn().mockReturnThis(),
+  range: vi.fn().mockReturnThis(),
+  order: vi.fn().mockReturnThis(),
+  limit: vi.fn().mockReturnThis(),
+  single: vi.fn(() => Promise.resolve({ data: {}, error: null })),
+  maybeSingle: vi.fn(() => Promise.resolve({ data: {}, error: null })),
+  then: vi.fn(function (callback: any) {
+    return Promise.resolve(callback({ data: [], error: null }));
+  }),
+};
+
 vi.mock('../lib/supabase', () => ({
   supabase: {
     auth: {
-      getUser: vi.fn(),
+      getUser: vi.fn(() => Promise.resolve({ data: { user: { id: 'user-1' } } })),
+      getSession: vi.fn(() => Promise.resolve({ data: { session: { access_token: 'token' } } })),
       signIn: vi.fn(),
       signOut: vi.fn(),
-      onAuthStateChange: vi.fn(),
+      onAuthStateChange: vi.fn(() => ({
+        data: { subscription: { unsubscribe: vi.fn() } }
+      })),
     },
-    from: vi.fn(() => ({
-      select: vi.fn(),
-      insert: vi.fn(),
-      update: vi.fn(),
-      delete: vi.fn(),
-      upsert: vi.fn(),
-    })),
+    from: vi.fn(() => supabaseMock),
     storage: {
       from: vi.fn(() => ({
         upload: vi.fn(),
@@ -57,6 +82,9 @@ vi.mock('../lib/supabase', () => ({
         remove: vi.fn(),
       })),
     },
+    functions: {
+      invoke: vi.fn(() => Promise.resolve({ data: {}, error: null }))
+    }
   },
 }));
 

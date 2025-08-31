@@ -97,7 +97,7 @@ export const RoomAssets: React.FC<RoomAssetsProps> = ({
       <ComputerInterfaceModal
         isOpen={computerModalOpen}
         onClose={handleComputerModalClose}
-        creatorId={selectedComputerAsset?.asset_library?.custom_properties?.creator_id}
+        creatorId={selectedComputerAsset?.custom_properties?.creator_id}
         roomId={roomId}
       />
     </>
@@ -210,7 +210,7 @@ const RoomAsset: React.FC<RoomAssetProps> = ({
 
     // Handle computer workstation assets specially
     if (asset.interaction_type === 'computer_interface' || 
-        asset.asset_library.subcategory === 'computer_workstation') {
+        asset.asset_library.category === 'computer_workstation') {
       return (
         <Computer3DAsset
           position={position}

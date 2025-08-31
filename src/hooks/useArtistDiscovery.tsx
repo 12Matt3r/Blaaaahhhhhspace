@@ -76,7 +76,7 @@ export const useArtistDiscovery = () => {
       
       const { data, error } = await supabase.functions.invoke('handle-artist-swipe', {
         body: {
-          artist_id: currentArtist.user_id,
+          artist_id: currentArtist.id,
           liked: liked
         }
       })

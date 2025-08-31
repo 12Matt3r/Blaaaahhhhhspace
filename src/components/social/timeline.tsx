@@ -10,12 +10,6 @@ interface PostWithInteractions extends Post {
   bookmarks_count: number;
   is_liked: boolean;
   is_bookmarked: boolean;
-  profiles?: {
-    user_id: string;
-    full_name: string | null;
-    username: string | null;
-    avatar_url: string | null;
-  };
 }
 
 const ComposerBox = () => {

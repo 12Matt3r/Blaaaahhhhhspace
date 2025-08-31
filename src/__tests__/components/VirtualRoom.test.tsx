@@ -1,9 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Canvas } from '@react-three/fiber';
-import VirtualRoom from '../../components/room/VirtualRoom';
-import RoomAssets from '../../components/room/RoomAssets';
-import Computer3DAsset from '../../components/room/Computer3DAsset';
+import { VirtualRoom } from '../../components/room/VirtualRoom';
+import { RoomAssets } from '../../components/room/RoomAssets';
+import { Computer3DAsset } from '../../components/room/Computer3DAsset';
+
+vi.mock('../../hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: { id: 'user-1' },
+    loading: false,
+  }),
+}));
 
 // Mock Three.js and R3F
 vi.mock('@react-three/fiber', () => ({

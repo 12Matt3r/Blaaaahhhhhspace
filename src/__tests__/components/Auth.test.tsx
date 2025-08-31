@@ -1,27 +1,27 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import { AuthContext } from '../../contexts/AuthContext';
-import LoginPage from '../../pages/auth/LoginPage';
-import RegisterPage from '../../pages/auth/RegisterPage';
+import { LoginPage } from '../../pages/auth/LoginPage';
+import { RegisterPage } from '../../pages/auth/RegisterPage';
 
-// Mock context value
-const mockAuthContext = {
-  user: null,
-  signIn: vi.fn(),
-  signUp: vi.fn(),
-  signOut: vi.fn(),
-  loading: false,
-};
+vi.mock('../../components/effects/ParticleBackground', () => ({
+  ParticleBackground: () => <div data-testid="particle-background" />,
+}));
+
+// Mock the useAuth hook
+const mockSignIn = vi.fn();
+const mockSignUp = vi.fn();
+vi.mock('../../hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: null,
+    signIn: mockSignIn,
+    signUp: mockSignUp,
+    loading: false,
+  }),
+}));
 
 const renderWithRouter = (component: React.ReactElement) => {
-  return render(
-    <BrowserRouter>
-      <AuthContext.Provider value={mockAuthContext}>
-        {component}
-      </AuthContext.Provider>
-    </BrowserRouter>
-  );
+  return render(<BrowserRouter>{component}</BrowserRouter>);
 };
 
 describe('Authentication Components', () => {
@@ -39,6 +39,7 @@ describe('Authentication Components', () => {
     });
 
     it('calls signIn when form is submitted', async () => {
+      mockSignIn.mockResolvedValue({ error: null });
       renderWithRouter(<LoginPage />);
       
       const emailInput = screen.getByLabelText(/email/i);
@@ -50,7 +51,7 @@ describe('Authentication Components', () => {
       fireEvent.click(submitButton);
 
       await waitFor(() => {
-        expect(mockAuthContext.signIn).toHaveBeenCalledWith('test@example.com', 'password123');
+        expect(mockSignIn).toHaveBeenCalledWith('test@example.com', 'password123');
       });
     });
 
@@ -64,6 +65,7 @@ describe('Authentication Components', () => {
         expect(screen.getByText(/email is required/i)).toBeInTheDocument();
         expect(screen.getByText(/password is required/i)).toBeInTheDocument();
       });
+      expect(mockSignIn).not.toHaveBeenCalled();
     });
   });
 
@@ -78,20 +80,23 @@ describe('Authentication Components', () => {
     });
 
     it('calls signUp when form is submitted with valid data', async () => {
+      mockSignUp.mockResolvedValue({ error: null });
       renderWithRouter(<RegisterPage />);
       
+      const displayNameInput = screen.getByLabelText(/display name/i);
       const emailInput = screen.getByLabelText(/email/i);
       const passwordInput = screen.getByLabelText(/^password$/i);
       const confirmPasswordInput = screen.getByLabelText(/confirm password/i);
       const submitButton = screen.getByRole('button', { name: /create account/i });
 
+      fireEvent.change(displayNameInput, { target: { value: 'Test User' } });
       fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
       fireEvent.change(passwordInput, { target: { value: 'password123' } });
       fireEvent.change(confirmPasswordInput, { target: { value: 'password123' } });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
-        expect(mockAuthContext.signUp).toHaveBeenCalledWith('test@example.com', 'password123');
+        expect(mockSignUp).toHaveBeenCalledWith('test@example.com', 'password123', expect.any(Object));
       });
     });
 
@@ -109,6 +114,7 @@ describe('Authentication Components', () => {
       await waitFor(() => {
         expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
       });
+      expect(mockSignUp).not.toHaveBeenCalled();
     });
   });
 });

@@ -29,7 +29,7 @@ interface MusicPlayerContextType {
   playTrack: (track: Track) => Promise<void>;
 }
 
-const MusicPlayerContext = createContext<MusicPlayerContextType | null>(null);
+export const MusicPlayerContext = createContext<MusicPlayerContextType | null>(null);
 
 export const useMusicPlayer = () => {
   const context = useContext(MusicPlayerContext);
@@ -81,4 +81,4 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({ childr
   );
 };
 
-export default MusicPlayerContext;
+// export default MusicPlayerContext;

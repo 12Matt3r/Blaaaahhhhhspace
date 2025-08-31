@@ -980,13 +980,10 @@ describe('Real-time Collaboration Features', () => {
     });
     
     it('should handle WebRTC peer connections', async () => {
-      const mockPeerConnection = vi.fn();
-      global.RTCPeerConnection = mockPeerConnection;
-      
       const pc = new RTCPeerConnection();
       const offer = await pc.createOffer();
       
-      expect(mockPeerConnection).toHaveBeenCalled();
+      expect(global.RTCPeerConnection).toHaveBeenCalled();
       expect(offer.type).toBe('offer');
     });
     

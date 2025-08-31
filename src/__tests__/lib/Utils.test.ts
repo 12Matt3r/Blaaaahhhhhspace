@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { supabase } from '../../lib/supabase';
-import { formatTime, validateEmail, generateId } from '../../lib/utils';
+import { formatDuration, isValidEmail } from '../../lib/utils';
 import { createStripeCheckoutSession, handleStripeWebhook } from '../../lib/stripe';
 
 // Mock Supabase
@@ -27,65 +27,41 @@ vi.mock('../../lib/stripe', () => ({
 }));
 
 describe('Utility Functions', () => {
-  describe('formatTime', () => {
+  describe('formatDuration', () => {
     it('formats seconds to mm:ss format', () => {
-      expect(formatTime(0)).toBe('0:00');
-      expect(formatTime(30)).toBe('0:30');
-      expect(formatTime(60)).toBe('1:00');
-      expect(formatTime(90)).toBe('1:30');
-      expect(formatTime(3661)).toBe('61:01');
+      expect(formatDuration(0)).toBe('0:00');
+      expect(formatDuration(30)).toBe('0:30');
+      expect(formatDuration(60)).toBe('1:00');
+      expect(formatDuration(90)).toBe('1:30');
+      expect(formatDuration(3661)).toBe('61:01');
     });
 
     it('handles negative values', () => {
-      expect(formatTime(-10)).toBe('0:00');
+      expect(formatDuration(-10)).toBe('0:00');
     });
 
     it('handles non-numeric values', () => {
-      expect(formatTime(NaN)).toBe('0:00');
-      expect(formatTime(null)).toBe('0:00');
-      expect(formatTime(undefined)).toBe('0:00');
+      expect(formatDuration(NaN)).toBe('0:00');
+      expect(formatDuration(null)).toBe('0:00');
+      expect(formatDuration(undefined)).toBe('0:00');
     });
   });
 
-  describe('validateEmail', () => {
+  describe('isValidEmail', () => {
     it('validates correct email addresses', () => {
-      expect(validateEmail('user@example.com')).toBe(true);
-      expect(validateEmail('test.email+tag@domain.co.uk')).toBe(true);
-      expect(validateEmail('user.name123@test-domain.org')).toBe(true);
+      expect(isValidEmail('user@example.com')).toBe(true);
+      expect(isValidEmail('test.email+tag@domain.co.uk')).toBe(true);
+      expect(isValidEmail('user.name123@test-domain.org')).toBe(true);
     });
 
     it('rejects invalid email addresses', () => {
-      expect(validateEmail('invalid-email')).toBe(false);
-      expect(validateEmail('user@')).toBe(false);
-      expect(validateEmail('@domain.com')).toBe(false);
-      expect(validateEmail('user..double.dot@domain.com')).toBe(false);
-      expect(validateEmail('')).toBe(false);
-      expect(validateEmail(null)).toBe(false);
-      expect(validateEmail(undefined)).toBe(false);
-    });
-  });
-
-  describe('generateId', () => {
-    it('generates unique IDs', () => {
-      const id1 = generateId();
-      const id2 = generateId();
-      
-      expect(id1).toBeTruthy();
-      expect(id2).toBeTruthy();
-      expect(id1).not.toBe(id2);
-    });
-
-    it('generates IDs with correct format', () => {
-      const id = generateId();
-      
-      expect(typeof id).toBe('string');
-      expect(id.length).toBeGreaterThan(0);
-    });
-
-    it('generates IDs with custom prefix', () => {
-      const id = generateId('widget');
-      
-      expect(id.startsWith('widget-')).toBe(true);
+      expect(isValidEmail('invalid-email')).toBe(false);
+      expect(isValidEmail('user@')).toBe(false);
+      expect(isValidEmail('@domain.com')).toBe(false);
+      expect(isValidEmail('user..double.dot@domain.com')).toBe(false);
+      expect(isValidEmail('')).toBe(false);
+      expect(isValidEmail(null)).toBe(false);
+      expect(isValidEmail(undefined)).toBe(false);
     });
   });
 });

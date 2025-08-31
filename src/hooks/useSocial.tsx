@@ -274,11 +274,6 @@ export function useSocialRealtime() {
   const [messages, setMessages] = useState<DirectMessage[]>([]);
 
   useEffect(() => {
-    const { data: currentUser } = supabase.auth.getUser();
-    
-    if (!currentUser) return;
-
-    // Subscribe to new posts
     const postsSubscription = supabase
       .channel('posts')
       .on('postgres_changes', {
@@ -292,38 +287,47 @@ export function useSocialRealtime() {
       })
       .subscribe();
 
-    // Subscribe to notifications for current user
-    const notificationsSubscription = supabase
-      .channel('user-notifications')
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'notifications',
-        filter: `user_id=eq.${currentUser}`
-      }, (payload) => {
-        const newNotification = payload.new as Notification;
-        setNotifications(prev => [newNotification, ...prev]);
-      })
-      .subscribe();
+    let notificationsSubscription: any;
+    let messagesSubscription: any;
 
-    // Subscribe to direct messages for current user
-    const messagesSubscription = supabase
-      .channel('user-messages')
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'direct_messages',
-        filter: `recipient_id=eq.${currentUser}`
-      }, (payload) => {
-        const newMessage = payload.new as DirectMessage;
-        setMessages(prev => [newMessage, ...prev]);
-      })
-      .subscribe();
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (!user) return;
+
+      // Subscribe to notifications for current user
+      notificationsSubscription = supabase
+        .channel('user-notifications')
+        .on('postgres_changes', {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${user.id}`
+        }, (payload) => {
+          const newNotification = payload.new as Notification;
+          setNotifications(prev => [newNotification, ...prev]);
+        })
+        .subscribe();
+
+      // Subscribe to direct messages for current user
+      messagesSubscription = supabase
+        .channel('user-messages')
+        .on('postgres_changes', {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'direct_messages',
+          filter: `recipient_id=eq.${user.id}`
+        }, (payload) => {
+          const newMessage = payload.new as DirectMessage;
+          setMessages(prev => [newMessage, ...prev]);
+        })
+        .subscribe();
+    })();
 
     return () => {
       postsSubscription.unsubscribe();
-      notificationsSubscription.unsubscribe();
-      messagesSubscription.unsubscribe();
+      if (notificationsSubscription) notificationsSubscription.unsubscribe();
+      if (messagesSubscription) messagesSubscription.unsubscribe();
     };
   }, []);
 

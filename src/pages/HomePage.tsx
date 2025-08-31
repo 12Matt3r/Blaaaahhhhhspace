@@ -235,7 +235,6 @@ export const HomePage = () => {
 
         <div className="bg-black/20 backdrop-blur-sm border border-purple-500/20 rounded-2xl p-6">
           <VirtualRoom 
-            onOpenEPK={handleOpenEPK}
             className="mb-4"
           />
           <div className="flex items-center justify-between">

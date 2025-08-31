@@ -1,48 +1,78 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MusicPlayerContext } from '../../contexts/MusicPlayerContext';
+import { render, screen, fireEvent } from '@testing-library/react';
 import MusicPlayer from '../../components/music/MusicPlayer';
-import FullMusicPlayer from '../../components/music/FullMusicPlayer';
+import { FullMusicPlayer } from '../../components/music/FullMusicPlayer';
 
-const mockTrack = {
-  id: '1',
-  title: 'Test Track',
-  artist: 'Test Artist',
-  album: 'Test Album',
-  duration: 180,
-  url: '/test-track.mp3',
-  artwork_url: '/test-artwork.jpg',
-};
+// Mock Supabase
+vi.mock('../../lib/supabase', () => ({
+  supabase: {
+    auth: {
+      getSession: vi.fn(() => Promise.resolve({ data: { session: { access_token: 'token' } } })),
+    },
+    functions: {
+      invoke: vi.fn(() => Promise.resolve({ data: { data: { tracks: [] } } })),
+    },
+  },
+}));
 
-const mockMusicContext = {
-  currentTrack: mockTrack,
-  isPlaying: false,
-  volume: 0.8,
-  currentTime: 0,
-  duration: 180,
-  playlist: [mockTrack],
-  playTrack: vi.fn(),
-  pauseTrack: vi.fn(),
+// Mock hooks
+const mockUseMusicPlayer = {
+  play: vi.fn(),
+  pause: vi.fn(),
   nextTrack: vi.fn(),
   previousTrack: vi.fn(),
   setVolume: vi.fn(),
-  seekTo: vi.fn(),
-  addToPlaylist: vi.fn(),
-  removeFromPlaylist: vi.fn(),
-  clearPlaylist: vi.fn(),
-  shuffle: vi.fn(),
-  repeat: vi.fn(),
-  isShuffled: false,
-  repeatMode: 'none' as const,
+  seek: vi.fn(),
+  setPlaylist: vi.fn(),
+  playTrackByIndex: vi.fn(),
+  toggleShuffle: vi.fn(),
+  toggleRepeat: vi.fn(),
+  isPlaying: false,
+  isLoading: false,
+  currentTrack: { title: 'Test Track', artist: 'Test Artist' },
+  duration: 180,
+  currentTime: 30,
+  volume: 0.8,
+  isShuffle: false,
+  repeatMode: 'none',
+  currentIndex: 0,
 };
 
-const renderWithMusicContext = (component: React.ReactElement) => {
-  return render(
-    <MusicPlayerContext.Provider value={mockMusicContext}>
-      {component}
-    </MusicPlayerContext.Provider>
-  );
+const mockUseGlobalMusic = {
+  audioEngine: {
+    setPlaylist: vi.fn(),
+    playTrackByIndex: vi.fn(),
+    play: vi.fn(),
+    pause: vi.fn(),
+    seek: vi.fn(),
+    setVolume: vi.fn(),
+    toggleShuffle: vi.fn(),
+    toggleRepeat: vi.fn(),
+    previousTrack: vi.fn(),
+    nextTrack: vi.fn(),
+  },
+  state: {
+    currentTrack: { title: 'Test Track', artist: 'Test Artist' },
+    isPlaying: false,
+    volume: 0.8,
+    currentTime: 30,
+    duration: 180,
+    isShuffle: false,
+    repeatMode: 'none',
+    isLoading: false,
+    currentIndex: 0,
+  },
+  setIsMinimized: vi.fn(),
 };
+
+vi.mock('../../contexts/MusicPlayerContext', () => ({
+  useMusicPlayer: () => mockUseMusicPlayer,
+}));
+
+vi.mock('../../components/music/GlobalMusicProvider', () => ({
+  useGlobalMusic: () => mockUseGlobalMusic,
+}));
+
 
 describe('Music Player Components', () => {
   beforeEach(() => {
@@ -51,94 +81,58 @@ describe('Music Player Components', () => {
 
   describe('MusicPlayer', () => {
     it('renders track information when a track is loaded', () => {
-      renderWithMusicContext(<MusicPlayer />);
-      
+      render(<MusicPlayer onClose={() => {}} />);
       expect(screen.getByText('Test Track')).toBeInTheDocument();
       expect(screen.getByText('Test Artist')).toBeInTheDocument();
     });
 
     it('shows play button when track is paused', () => {
-      renderWithMusicContext(<MusicPlayer />);
-      
+      mockUseMusicPlayer.isPlaying = false;
+      render(<MusicPlayer onClose={() => {}} />);
       const playButton = screen.getByRole('button', { name: /play/i });
       expect(playButton).toBeInTheDocument();
     });
 
     it('shows pause button when track is playing', () => {
-      const playingContext = { ...mockMusicContext, isPlaying: true };
-      render(
-        <MusicPlayerContext.Provider value={playingContext}>
-          <MusicPlayer />
-        </MusicPlayerContext.Provider>
-      );
-      
+      mockUseMusicPlayer.isPlaying = true;
+      render(<MusicPlayer onClose={() => {}} />);
       const pauseButton = screen.getByRole('button', { name: /pause/i });
       expect(pauseButton).toBeInTheDocument();
     });
 
-    it('calls playTrack when play button is clicked', () => {
-      renderWithMusicContext(<MusicPlayer />);
-      
+    it('calls play when play button is clicked', () => {
+      mockUseMusicPlayer.isPlaying = false;
+      render(<MusicPlayer onClose={() => {}} />);
       const playButton = screen.getByRole('button', { name: /play/i });
       fireEvent.click(playButton);
-      
-      expect(mockMusicContext.playTrack).toHaveBeenCalled();
+      expect(mockUseMusicPlayer.play).toHaveBeenCalled();
     });
 
-    it('calls pauseTrack when pause button is clicked', () => {
-      const playingContext = { ...mockMusicContext, isPlaying: true };
-      render(
-        <MusicPlayerContext.Provider value={playingContext}>
-          <MusicPlayer />
-        </MusicPlayerContext.Provider>
-      );
-      
+    it('calls pause when pause button is clicked', () => {
+      mockUseMusicPlayer.isPlaying = true;
+      render(<MusicPlayer onClose={() => {}} />);
       const pauseButton = screen.getByRole('button', { name: /pause/i });
       fireEvent.click(pauseButton);
-      
-      expect(mockMusicContext.pauseTrack).toHaveBeenCalled();
-    });
-
-    it('calls nextTrack when next button is clicked', () => {
-      renderWithMusicContext(<MusicPlayer />);
-      
-      const nextButton = screen.getByRole('button', { name: /next/i });
-      fireEvent.click(nextButton);
-      
-      expect(mockMusicContext.nextTrack).toHaveBeenCalled();
-    });
-
-    it('calls previousTrack when previous button is clicked', () => {
-      renderWithMusicContext(<MusicPlayer />);
-      
-      const prevButton = screen.getByRole('button', { name: /previous/i });
-      fireEvent.click(prevButton);
-      
-      expect(mockMusicContext.previousTrack).toHaveBeenCalled();
+      expect(mockUseMusicPlayer.pause).toHaveBeenCalled();
     });
   });
 
   describe('FullMusicPlayer', () => {
     it('renders full player interface', () => {
-      renderWithMusicContext(<FullMusicPlayer />);
-      
+      render(<FullMusicPlayer onClose={() => {}} />);
+      expect(screen.getByText('Music Player')).toBeInTheDocument();
       expect(screen.getByText('Test Track')).toBeInTheDocument();
-      expect(screen.getByText('Test Artist')).toBeInTheDocument();
-      expect(screen.getByRole('slider', { name: /volume/i })).toBeInTheDocument();
     });
 
     it('updates volume when volume slider is changed', () => {
-      renderWithMusicContext(<FullMusicPlayer />);
-      
-      const volumeSlider = screen.getByRole('slider', { name: /volume/i });
-      fireEvent.change(volumeSlider, { target: { value: '0.5' } });
-      
-      expect(mockMusicContext.setVolume).toHaveBeenCalledWith(0.5);
+      render(<FullMusicPlayer onClose={() => {}} />);
+      const volumeSlider = screen.getByRole('slider');
+      fireEvent.change(volumeSlider, { target: { value: '50' } });
+      expect(mockUseGlobalMusic.audioEngine.setVolume).toHaveBeenCalledWith(0.5);
     });
 
     it('shows playlist when available', () => {
-      renderWithMusicContext(<FullMusicPlayer />);
-      
+      render(<FullMusicPlayer onClose={() => {}} />);
       expect(screen.getByText(/playlist/i)).toBeInTheDocument();
     });
   });

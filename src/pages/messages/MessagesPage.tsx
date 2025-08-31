@@ -162,7 +162,7 @@ const MessagesPage = () => {
                     {conversation.last_message.content}
                   </p>
                   <p className="text-xs text-gray-500 mt-1">
-                    {formatRelativeTime(conversation.last_message.created_at)}
+                    {formatRelativeTime(conversation.last_message.created_at.toISOString())}
                   </p>
                 </div>
               </div>
@@ -222,7 +222,7 @@ const MessagesPage = () => {
                         ? 'text-purple-100' 
                         : 'text-gray-400'
                     }`}>
-                      {formatRelativeTime(message.created_at)}
+                      {formatRelativeTime(message.created_at.toISOString())}
                     </p>
                   </div>
                 </div>

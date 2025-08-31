@@ -19,6 +19,10 @@ export interface Profile {
   creator_type: string | null;
   is_verified: boolean | null;
   is_premium: boolean | null;
+  location: string | null;
+  website: string | null;
+  subscription_tier: string | null;
+  full_name: string | null;
   profile_views: number | null;
   follower_count: number | null;
   following_count: number | null;
@@ -82,4 +86,24 @@ export interface Follow {
   follower_id: string;
   followed_id: string;
   created_at: string;
+}
+
+export interface Content {
+  id: string;
+  creator_id: string;
+  title: string;
+  description: string | null;
+  content_type: string;
+  file_url: string;
+  thumbnail_url: string | null;
+  tags: string[] | null;
+  is_public: boolean;
+  like_count: number;
+  view_count: number;
+  created_at: string;
+  updated_at: string;
+  profiles?: {
+    display_name: string | null;
+    username: string | null;
+  };
 }

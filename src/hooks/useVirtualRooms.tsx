@@ -42,6 +42,7 @@ export interface VirtualRoomCreateData {
   room_type?: string
   is_public?: boolean
   theme?: string
+  background_color?: string
   room_config?: any
   floor_texture?: string
   wall_texture?: string

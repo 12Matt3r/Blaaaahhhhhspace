@@ -26,15 +26,99 @@ export const socialApi = {
       .from('posts')
       .select(`
         *,
-        profiles(
-          id,
-          display_name,
-          username,
-          avatar_url
-        )
+        profiles(*)
       `)
       .order('created_at', { ascending: false })
       .limit(limit);
+
+    if (error) throw error;
+    return data;
+  },
+
+  async getThemeByProfileId(profileId: string) {
+    const { data, error } = await supabase
+      .from('profile_themes')
+      .select('*')
+      .eq('profile_id', profileId)
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async updateTheme(themeData: any) {
+    const { data, error } = await supabase
+      .from('profile_themes')
+      .update({
+        theme_name: themeData.theme_name,
+        background_type: themeData.background_type,
+        background_value: themeData.background_value,
+        accent_color: themeData.accent_color,
+        font_combination: themeData.font_combination,
+        layout_density: themeData.layout_density,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', themeData.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async getProfileByUsername(username:string) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('username', username)
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async updateProfile(profile: { id: string; display_name?: string; bio?: string, avatar_url?: string }) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({
+        display_name: profile.display_name,
+        bio: profile.bio,
+        avatar_url: profile.avatar_url,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', profile.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async uploadAvatar(file: File) {
+    const user = await this.getCurrentUser();
+    if (!user) throw new Error('User not found');
+
+    const fileName = `${user.id}/${Date.now()}-${file.name}`;
+    const { data, error } = await supabase.storage
+      .from('avatars')
+      .upload(fileName, file);
+
+    if (error) throw error;
+
+    const { data: { publicUrl } } = supabase.storage
+      .from('avatars')
+      .getPublicUrl(data.path);
+
+    return publicUrl;
+  },
+
+  async getVirtualRoomByUserId(userId: string) {
+    const { data, error } = await supabase
+      .from('virtual_rooms')
+      .select('id')
+      .eq('user_id', userId)
+      .limit(1)
+      .single();
 
     if (error) throw error;
     return data;
