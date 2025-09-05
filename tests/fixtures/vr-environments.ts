@@ -253,7 +253,7 @@ export const vrEnvironments = {
     theme: 'futuristic-academy',
     educational_features: {
       holographic_presentations: true,
-      3d_model_interaction: true,
+      '3d_model_interaction': true,
       collaborative_whiteboards: true,
       breakout_rooms: true,
       recording_capability: true,

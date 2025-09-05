@@ -532,27 +532,39 @@ describe('Enhanced Security & Privacy Controls', () => {
   
   beforeEach(() => {
     // Mock Web Crypto API
-    global.crypto = {
-      subtle: {
-        generateKey: vi.fn().mockResolvedValue({ type: 'secret', algorithm: { name: 'AES-GCM' } }),
-        encrypt: vi.fn().mockResolvedValue(new ArrayBuffer(16)),
-        decrypt: vi.fn().mockResolvedValue(new ArrayBuffer(16)),
-        sign: vi.fn().mockResolvedValue(new ArrayBuffer(16)),
-        verify: vi.fn().mockResolvedValue(true),
-        digest: vi.fn().mockResolvedValue(new ArrayBuffer(32))
+    Object.defineProperty(global, 'crypto', {
+      value: {
+        subtle: {
+          generateKey: vi.fn().mockResolvedValue({ type: 'secret', algorithm: { name: 'AES-GCM' } }),
+          encrypt: vi.fn().mockResolvedValue(new ArrayBuffer(16)),
+          decrypt: vi.fn().mockResolvedValue(new ArrayBuffer(16)),
+          sign: vi.fn().mockResolvedValue(new ArrayBuffer(16)),
+          verify: vi.fn().mockResolvedValue(true),
+          digest: vi.fn().mockResolvedValue(new ArrayBuffer(32))
+        },
+        getRandomValues: vi.fn((array) => {
+          for (let i = 0; i < array.length; i++) {
+            array[i] = Math.floor(Math.random() * 256);
+          }
+          return array;
+        })
       },
-      getRandomValues: vi.fn((array) => {
-        for (let i = 0; i < array.length; i++) {
-          array[i] = Math.floor(Math.random() * 256);
-        }
-        return array;
-      })
-    } as any;
+      writable: true
+    });
     
     // Mock fingerprinting detection
-    global.navigator.hardwareConcurrency = 8;
-    global.screen.width = 1920;
-    global.screen.height = 1080;
+    Object.defineProperty(global.navigator, 'hardwareConcurrency', {
+      value: 8,
+      writable: true,
+    });
+    Object.defineProperty(global.screen, 'width', {
+      value: 1920,
+      writable: true,
+    });
+    Object.defineProperty(global.screen, 'height', {
+      value: 1080,
+      writable: true,
+    });
   });
   
   afterEach(() => {

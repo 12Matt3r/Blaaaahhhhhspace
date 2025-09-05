@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MusicPlayerContext } from '../../contexts/MusicPlayerContext';
+import MusicPlayerContext from '../../contexts/MusicPlayerContext';
 import MusicPlayer from '../../components/music/MusicPlayer';
-import FullMusicPlayer from '../../components/music/FullMusicPlayer';
+import { FullMusicPlayer } from '../../components/music/FullMusicPlayer';
 
 const mockTrack = {
   id: '1',
@@ -27,6 +27,7 @@ const mockMusicContext = {
   previousTrack: vi.fn(),
   setVolume: vi.fn(),
   seekTo: vi.fn(),
+  setPlaylist: vi.fn(),
   addToPlaylist: vi.fn(),
   removeFromPlaylist: vi.fn(),
   clearPlaylist: vi.fn(),

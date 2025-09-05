@@ -635,13 +635,10 @@ describe('Enhanced Social Features', () => {
     });
     
     it('should handle peer-to-peer connections for streaming', async () => {
-      const mockPeerConnection = vi.fn();
-      global.RTCPeerConnection = mockPeerConnection;
-      
       const pc = new RTCPeerConnection();
       const offer = await pc.createOffer();
       
-      expect(mockPeerConnection).toHaveBeenCalled();
+      expect(pc.createOffer).toHaveBeenCalled();
       expect(offer).toEqual({ sdp: 'mock-offer', type: 'offer' });
     });
     

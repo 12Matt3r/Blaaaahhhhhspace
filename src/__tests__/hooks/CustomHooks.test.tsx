@@ -1,28 +1,33 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { useAuth } from '../../hooks/useAuth';
+import { AuthProvider, useAuth } from '../../hooks/useAuth';
 import { useProfileBuilder } from '../../hooks/useProfileBuilder';
 import { useMusicPlayer } from '../../hooks/useMusicPlayer';
 import { useVirtualRooms } from '../../hooks/useVirtualRooms';
 
-// Mock supabase
-const mockSupabase = {
-  auth: {
-    getUser: vi.fn(),
-    signInWithPassword: vi.fn(),
-    signUp: vi.fn(),
-    signOut: vi.fn(),
-    onAuthStateChange: vi.fn(),
-  },
-  from: vi.fn(() => ({
-    select: vi.fn().mockReturnThis(),
-    insert: vi.fn().mockReturnThis(),
-    update: vi.fn().mockReturnThis(),
-    delete: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    single: vi.fn(),
-  })),
-};
+import { vi } from 'vitest';
+
+const { mockSupabase } = vi.hoisted(() => {
+  return {
+    mockSupabase: {
+      auth: {
+        getUser: vi.fn(),
+        signInWithPassword: vi.fn(),
+        signUp: vi.fn(),
+        signOut: vi.fn(),
+        onAuthStateChange: vi.fn(),
+      },
+      from: vi.fn(() => ({
+        select: vi.fn().mockReturnThis(),
+        insert: vi.fn().mockReturnThis(),
+        update: vi.fn().mockReturnThis(),
+        delete: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        single: vi.fn(),
+      })),
+    }
+  }
+});
 
 vi.mock('../../lib/supabase', () => ({
   supabase: mockSupabase,
@@ -34,8 +39,10 @@ describe('Custom Hooks', () => {
   });
 
   describe('useAuth', () => {
+    const wrapper = ({ children }: { children: React.ReactNode }) => <AuthProvider>{children}</AuthProvider>;
+
     it('initializes with loading state', () => {
-      const { result } = renderHook(() => useAuth());
+      const { result } = renderHook(() => useAuth(), { wrapper });
       
       expect(result.current.loading).toBe(true);
       expect(result.current.user).toBe(null);
@@ -47,7 +54,7 @@ describe('Custom Hooks', () => {
         error: null,
       });
       
-      const { result } = renderHook(() => useAuth());
+      const { result } = renderHook(() => useAuth(), { wrapper });
       
       await act(async () => {
         await result.current.signIn('test@example.com', 'password123');
@@ -65,7 +72,7 @@ describe('Custom Hooks', () => {
         error: { message: 'Invalid credentials' },
       });
       
-      const { result } = renderHook(() => useAuth());
+      const { result } = renderHook(() => useAuth(), { wrapper });
       
       await act(async () => {
         const error = await result.current.signIn('test@example.com', 'wrongpassword');
@@ -79,7 +86,7 @@ describe('Custom Hooks', () => {
         error: null,
       });
       
-      const { result } = renderHook(() => useAuth());
+      const { result } = renderHook(() => useAuth(), { wrapper });
       
       await act(async () => {
         await result.current.signUp('test@example.com', 'password123');
@@ -94,7 +101,7 @@ describe('Custom Hooks', () => {
     it('handles logout', async () => {
       mockSupabase.auth.signOut.mockResolvedValue({ error: null });
       
-      const { result } = renderHook(() => useAuth());
+      const { result } = renderHook(() => useAuth(), { wrapper });
       
       await act(async () => {
         await result.current.signOut();
@@ -105,8 +112,10 @@ describe('Custom Hooks', () => {
   });
 
   describe('useProfileBuilder', () => {
+    const wrapper = ({ children }: { children: React.ReactNode }) => <AuthProvider>{children}</AuthProvider>;
+
     it('initializes with empty profile', () => {
-      const { result } = renderHook(() => useProfileBuilder());
+      const { result } = renderHook(() => useProfileBuilder(), { wrapper });
       
       expect(result.current.profile).toBeDefined();
       expect(result.current.widgets).toEqual([]);
@@ -114,7 +123,7 @@ describe('Custom Hooks', () => {
     });
 
     it('adds widget to profile', () => {
-      const { result } = renderHook(() => useProfileBuilder());
+      const { result } = renderHook(() => useProfileBuilder(), { wrapper });
       
       act(() => {
         result.current.addWidget('about', { content: 'Test content' });
@@ -126,7 +135,7 @@ describe('Custom Hooks', () => {
     });
 
     it('removes widget from profile', () => {
-      const { result } = renderHook(() => useProfileBuilder());
+      const { result } = renderHook(() => useProfileBuilder(), { wrapper });
       
       act(() => {
         result.current.addWidget('about', { content: 'Test content' });
@@ -142,7 +151,7 @@ describe('Custom Hooks', () => {
     });
 
     it('updates widget data', () => {
-      const { result } = renderHook(() => useProfileBuilder());
+      const { result } = renderHook(() => useProfileBuilder(), { wrapper });
       
       act(() => {
         result.current.addWidget('about', { content: 'Test content' });
@@ -160,7 +169,7 @@ describe('Custom Hooks', () => {
     it('saves profile successfully', async () => {
       mockSupabase.from().upsert.mockResolvedValue({ error: null });
       
-      const { result } = renderHook(() => useProfileBuilder());
+      const { result } = renderHook(() => useProfileBuilder(), { wrapper });
       
       await act(async () => {
         await result.current.saveProfile();
@@ -171,8 +180,10 @@ describe('Custom Hooks', () => {
   });
 
   describe('useVirtualRooms', () => {
+    const wrapper = ({ children }: { children: React.ReactNode }) => <AuthProvider>{children}</AuthProvider>;
+
     it('initializes with empty rooms', () => {
-      const { result } = renderHook(() => useVirtualRooms());
+      const { result } = renderHook(() => useVirtualRooms(), { wrapper });
       
       expect(result.current.rooms).toEqual([]);
       expect(result.current.loading).toBe(true);
@@ -189,7 +200,7 @@ describe('Custom Hooks', () => {
         error: null,
       });
       
-      const { result } = renderHook(() => useVirtualRooms('user-1'));
+      const { result } = renderHook(() => useVirtualRooms('user-1'), { wrapper });
       
       await act(async () => {
         await result.current.fetchRooms();
@@ -211,7 +222,7 @@ describe('Custom Hooks', () => {
         error: null,
       });
       
-      const { result } = renderHook(() => useVirtualRooms('user-1'));
+      const { result } = renderHook(() => useVirtualRooms('user-1'), { wrapper });
       
       await act(async () => {
         await result.current.createRoom(newRoom);
@@ -223,7 +234,7 @@ describe('Custom Hooks', () => {
     it('deletes room', async () => {
       mockSupabase.from().delete().eq.mockResolvedValue({ error: null });
       
-      const { result } = renderHook(() => useVirtualRooms('user-1'));
+      const { result } = renderHook(() => useVirtualRooms('user-1'), { wrapper });
       
       await act(async () => {
         await result.current.deleteRoom('room-1');

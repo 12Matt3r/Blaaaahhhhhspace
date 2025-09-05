@@ -1,7 +1,11 @@
-// Temporary Simple VirtualRoom Component
-// Fallback without Three.js dependencies for initial testing
+// Virtual Room 3D Component
+// Main 3D room container with Three.js integration
 
-import React from 'react'
+import React, { Suspense, useRef, useEffect } from 'react'
+import { Canvas } from '@react-three/fiber'
+// import { Physics } from '@react-three/cannon'
+import { VirtualRoomContent } from './VirtualRoomContent'
+import { LoadingSpinner } from '../ui/LoadingSpinner'
 import { cn } from '../../lib/utils'
 
 interface VirtualRoomProps {
@@ -23,7 +27,9 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({
   enableControls = true,
   readOnly = false
 }) => {
-  React.useEffect(() => {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
     // Track room visit if roomId is provided
     if (roomId && onInteraction) {
       onInteraction('room_enter', { roomId, timestamp: Date.now() })
@@ -37,74 +43,52 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({
   return (
     <div 
       className={cn(
-        'relative bg-gradient-to-br from-purple-900/20 via-pink-900/20 to-purple-900/20 backdrop-blur-sm rounded-xl overflow-hidden border border-purple-500/20 flex items-center justify-center',
+        'relative bg-black rounded-xl overflow-hidden border border-purple-500/20',
         className
       )}
       style={{ height }}
     >
-      {/* Placeholder 3D Room Visualization */}
-      <div className="relative w-full h-full flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-24 h-24 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl mb-4 mx-auto flex items-center justify-center">
-            <div className="w-16 h-16 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
-              <svg 
-                className="w-10 h-10 text-white" 
-                fill="none" 
-                stroke="currentColor" 
-                viewBox="0 0 24 24"
-              >
-                <path 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                  strokeWidth={2} 
-                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 8h1m4 0h1" 
-                />
-              </svg>
-            </div>
-          </div>
-          
-          <h3 className="text-xl font-bold text-white mb-2">
-            {roomData?.name || 'Virtual Room'}
-          </h3>
-          
-          <p className="text-gray-300 text-sm mb-4">
-            {roomData?.description || '3D virtual space coming soon'}
-          </p>
-          
-          <div className="flex items-center justify-center space-x-4 text-xs text-gray-400">
-            <span className="bg-purple-500/20 px-2 py-1 rounded-full">
-              {roomData?.room_type || 'Gallery'}
-            </span>
-            {roomData?.visit_count && (
-              <span>{roomData.visit_count} visits</span>
-            )}
-          </div>
+      <Canvas
+        ref={canvasRef}
+        camera={{
+          position: [0, 1.7, 3],
+          fov: 75,
+          near: 0.1,
+          far: 1000
+        }}
+        shadows
+        className="w-full h-full"
+      >
+        <Suspense fallback={null}>
+          {/* <Physics gravity={[0, -9.82, 0]}> */}
+            <VirtualRoomContent
+              roomData={roomData}
+              roomId={roomId}
+              onInteraction={onInteraction}
+              enableControls={enableControls}
+              readOnly={readOnly}
+            />
+          {/* </Physics> */}
+        </Suspense>
+      </Canvas>
+
+      {/* Loading overlay */}
+      <Suspense fallback={
+        <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <LoadingSpinner size="lg" />
         </div>
-        
-        {/* Mock 3D perspective grid */}
-        <div className="absolute inset-0 opacity-20 pointer-events-none">
-          <div className="absolute inset-0 bg-gradient-to-t from-purple-500/10 to-transparent" />
-          <div 
-            className="absolute inset-0" 
-            style={{
-              backgroundImage: `
-                linear-gradient(90deg, rgba(139, 92, 246, 0.1) 1px, transparent 1px),
-                linear-gradient(rgba(139, 92, 246, 0.1) 1px, transparent 1px)
-              `,
-              backgroundSize: '50px 50px',
-              transform: 'perspective(500px) rotateX(60deg)',
-              transformOrigin: 'center bottom'
-            }}
-          />
+      }>
+        <div className="absolute inset-0 pointer-events-none">
+          {/* Optional UI overlay components */}
         </div>
-      </div>
+      </Suspense>
 
       {/* Controls hint */}
       {enableControls && (
         <div className="absolute bottom-4 left-4 bg-black/60 backdrop-blur-sm rounded-lg p-3">
-          <p className="text-white text-sm font-medium mb-1">3D Mode</p>
+          <p className="text-white text-sm font-medium mb-1">Controls</p>
           <p className="text-gray-300 text-xs">
-            Full 3D experience coming soon
+            WASD: Move • Mouse: Look around • Click: Interact
           </p>
         </div>
       )}
@@ -118,11 +102,6 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({
           )}
         </div>
       )}
-      
-      {/* Development notice */}
-      <div className="absolute top-4 right-4 bg-yellow-500/20 backdrop-blur-sm rounded-lg p-2 text-xs text-yellow-300">
-        Preview Mode
-      </div>
     </div>
   )
 }

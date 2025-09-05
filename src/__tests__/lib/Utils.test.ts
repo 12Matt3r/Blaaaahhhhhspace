@@ -3,19 +3,29 @@ import { supabase } from '../../lib/supabase';
 import { formatTime, validateEmail, generateId } from '../../lib/utils';
 import { createStripeCheckoutSession, handleStripeWebhook } from '../../lib/stripe';
 
+const single = vi.fn();
+const eq = vi.fn(() => ({ single }));
+const select = vi.fn(() => ({ eq }));
+const insert = vi.fn(() => ({ select }));
+const update = vi.fn(() => ({ eq }));
+const del = vi.fn(() => ({ eq }));
+
+const from = vi.fn(() => ({
+  select,
+  insert,
+  update,
+  delete: del,
+}));
+
 // Mock Supabase
 vi.mock('../../lib/supabase', () => ({
   supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn().mockReturnThis(),
-      insert: vi.fn().mockReturnThis(),
-      update: vi.fn().mockReturnThis(),
-      delete: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
-      single: vi.fn(),
-    })),
+    from,
     auth: {
       getUser: vi.fn(),
+      onAuthStateChange: vi.fn(() => ({
+        data: { subscription: { unsubscribe: vi.fn() } },
+      })),
     },
   },
 }));
@@ -104,7 +114,7 @@ describe('API Functions', () => {
         widgets: [],
       };
       
-      supabase.from().select().eq().single.mockResolvedValue({
+      single.mockResolvedValue({
         data: mockProfile,
         error: null,
       });
@@ -127,7 +137,7 @@ describe('API Functions', () => {
     });
 
     it('handles database errors gracefully', async () => {
-      supabase.from().select().eq().single.mockResolvedValue({
+      single.mockResolvedValue({
         data: null,
         error: { message: 'Profile not found' },
       });
@@ -155,7 +165,7 @@ describe('API Functions', () => {
       
       const createdProfile = { id: '1', ...newProfile };
       
-      supabase.from().insert().select().single.mockResolvedValue({
+      single.mockResolvedValue({
         data: createdProfile,
         error: null,
       });

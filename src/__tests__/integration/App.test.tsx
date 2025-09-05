@@ -1,41 +1,44 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import { MusicPlayerContext } from '../../contexts/MusicPlayerContext';
+import MusicPlayerContext from '../../contexts/MusicPlayerContext';
 import { AuthContext } from '../../contexts/AuthContext';
 import App from '../../App';
 import HomePage from '../../pages/HomePage';
 
 // Mock contexts
-const mockAuthContext = {
-  user: { id: 'user-1', email: 'test@example.com' },
-  signIn: vi.fn(),
-  signUp: vi.fn(),
-  signOut: vi.fn(),
-  loading: false,
-};
-
-const mockMusicContext = {
-  currentTrack: null,
-  isPlaying: false,
-  volume: 0.8,
-  currentTime: 0,
-  duration: 0,
-  playlist: [],
-  playTrack: vi.fn(),
-  pauseTrack: vi.fn(),
-  nextTrack: vi.fn(),
-  previousTrack: vi.fn(),
-  setVolume: vi.fn(),
-  seekTo: vi.fn(),
-  addToPlaylist: vi.fn(),
-  removeFromPlaylist: vi.fn(),
-  clearPlaylist: vi.fn(),
-  shuffle: vi.fn(),
-  repeat: vi.fn(),
-  isShuffled: false,
-  repeatMode: 'none' as const,
-};
+const { mockAuthContext, mockMusicContext } = vi.hoisted(() => {
+  return {
+    mockAuthContext: {
+      user: { id: 'user-1', email: 'test@example.com' },
+      signIn: vi.fn(),
+      signUp: vi.fn(),
+      signOut: vi.fn(),
+      loading: false,
+    },
+    mockMusicContext: {
+      currentTrack: null,
+      isPlaying: false,
+      volume: 0.8,
+      currentTime: 0,
+      duration: 0,
+      playlist: [],
+      playTrack: vi.fn(),
+      pauseTrack: vi.fn(),
+      nextTrack: vi.fn(),
+      previousTrack: vi.fn(),
+      setVolume: vi.fn(),
+      seekTo: vi.fn(),
+      addToPlaylist: vi.fn(),
+      removeFromPlaylist: vi.fn(),
+      clearPlaylist: vi.fn(),
+      shuffle: vi.fn(),
+      repeat: vi.fn(),
+      isShuffled: false,
+      repeatMode: 'none' as const,
+    }
+  }
+});
 
 // Mock Supabase
 vi.mock('../../lib/supabase', () => ({

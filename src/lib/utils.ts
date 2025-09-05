@@ -18,8 +18,9 @@ export function formatRelativeTime(dateString: string): string {
   return `${Math.floor(diffDays / 365)} years ago`
 }
 
-export function formatDuration(seconds: number): string {
+export function formatTime(seconds: number): string {
   if (!seconds || !isFinite(seconds)) return '0:00'
+  if (seconds < 0) seconds = 0
   
   const mins = Math.floor(seconds / 60)
   const secs = Math.floor(seconds % 60)
@@ -52,9 +53,12 @@ export function formatCurrency(amount: number): string {
   }).format(amount)
 }
 
-export function isValidEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
+export function validateEmail(email: string): boolean {
+  if (!email) return false;
+  const emailRegex = new RegExp(
+    /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+  );
+  return emailRegex.test(String(email).toLowerCase());
 }
 
 export function getFileExtension(filename: string): string {
@@ -73,4 +77,8 @@ export function generateSlug(text: string): string {
     .replace(/[^\w\s-]/g, '')
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '')
+}
+
+export function generateId(prefix = 'id'): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
 }

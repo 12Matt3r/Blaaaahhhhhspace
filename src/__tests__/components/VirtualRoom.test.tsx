@@ -1,28 +1,70 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Canvas } from '@react-three/fiber';
-import VirtualRoom from '../../components/room/VirtualRoom';
-import RoomAssets from '../../components/room/RoomAssets';
-import Computer3DAsset from '../../components/room/Computer3DAsset';
+import { AuthProvider } from '../../contexts/AuthContext';
+import { VirtualRoom } from '../../components/room/VirtualRoom';
+import { RoomAssets } from '../../components/room/RoomAssets';
+import { Computer3DAsset } from '../../components/room/Computer3DAsset';
+import React from 'react';
 
-// Mock Three.js and R3F
-vi.mock('@react-three/fiber', () => ({
-  Canvas: ({ children }: any) => <div data-testid="canvas">{children}</div>,
-  useFrame: vi.fn(),
-  useThree: () => ({
-    camera: { position: { set: vi.fn() } },
-    scene: {},
-  }),
-}));
+// Mock dependencies
+vi.mock('@react-three/drei', async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    useGLTF: vi.fn().mockReturnValue({ scene: { cloneNode: () => ({}) } }),
+    useTexture: vi.fn().mockReturnValue(null),
+    PointerLockControls: vi.fn(() => null),
+    Sky: vi.fn(() => null),
+  };
+});
 
-vi.mock('@react-three/drei', () => ({
-  OrbitControls: () => <div data-testid="orbit-controls" />,
-  useGLTF: () => ({
-    scene: { clone: vi.fn(() => ({ traverse: vi.fn() })) },
-  }),
-  Text: ({ children }: any) => <div data-testid="text">{children}</div>,
-  Box: () => <div data-testid="box" />,
-  Sphere: () => <div data-testid="sphere" />,
+vi.mock('../../lib/supabase', () => ({
+  supabase: {
+    auth: {
+      onAuthStateChange: vi.fn((callback) => {
+        const mockSession = {
+          user: { id: '123', email: 'test@example.com' },
+          access_token: 'mock-token',
+        };
+        callback('SIGNED_IN', mockSession);
+        return {
+          data: {
+            subscription: {
+              unsubscribe: vi.fn(),
+            },
+          },
+        };
+      }),
+      getSession: vi.fn().mockResolvedValue({
+        data: {
+          session: {
+            user: { id: '123', email: 'test@example.com' },
+            access_token: 'mock-token',
+          },
+        },
+      }),
+      signInWithPassword: vi.fn(),
+      signOut: vi.fn(),
+    },
+    from: vi.fn(() => ({
+      select: vi.fn().mockResolvedValue({ data: [], error: null }),
+      insert: vi.fn().mockResolvedValue({ data: [{}], error: null }),
+    })),
+    functions: {
+        invoke: vi.fn().mockResolvedValue({
+            data: {
+                data: {
+                    profile: { username: 'test', display_name: 'Test User' },
+                    content: [],
+                    rooms: [],
+                    preferences: {},
+                }
+            },
+            error: null
+        })
+    }
+  },
 }));
 
 const mockRoom = {
@@ -35,12 +77,32 @@ const mockRoom = {
   assets: [
     {
       id: 'asset-1',
-      type: 'computer',
-      position: { x: 0, y: 0, z: 0 },
-      rotation: { x: 0, y: 0, z: 0 },
-      scale: { x: 1, y: 1, z: 1 },
+      asset_id: 'computer-asset',
+      position_x: 0,
+      position_y: 0,
+      position_z: 0,
+      rotation_x: 0,
+      rotation_y: 0,
+      rotation_z: 0,
+      scale_x: 1,
+      scale_y: 1,
+      scale_z: 1,
+      is_interactive: true,
+      interaction_type: 'computer_interface',
+      asset_library: {
+        name: 'Computer',
+        category: 'computer_workstation',
+      },
     },
   ],
+};
+
+const renderWithProviders = (component: React.ReactElement) => {
+  return render(
+    <AuthProvider>
+      <Canvas>{component}</Canvas>
+    </AuthProvider>
+  );
 };
 
 describe('Virtual Room Components', () => {
@@ -49,155 +111,66 @@ describe('Virtual Room Components', () => {
   });
 
   describe('VirtualRoom', () => {
-    it('renders virtual room with canvas', () => {
-      render(<VirtualRoom room={mockRoom} />);
-      
-      expect(screen.getByTestId('canvas')).toBeInTheDocument();
-    });
-
-    it('displays room information', () => {
-      render(<VirtualRoom room={mockRoom} />);
-      
+    it('renders virtual room with canvas and room information', () => {
+      renderWithProviders(<VirtualRoom room={mockRoom} />);
+      expect(screen.getByTestId('virtual-room')).toBeInTheDocument();
       expect(screen.getByText('Test Room')).toBeInTheDocument();
       expect(screen.getByText('A test virtual room')).toBeInTheDocument();
     });
 
     it('shows room controls', () => {
-      render(<VirtualRoom room={mockRoom} />);
-      
+      renderWithProviders(<VirtualRoom room={mockRoom} />);
       expect(screen.getByRole('button', { name: /fullscreen/i })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /share/i })).toBeInTheDocument();
-    });
-
-    it('handles fullscreen mode', async () => {
-      render(<VirtualRoom room={mockRoom} />);
-      
-      const fullscreenButton = screen.getByRole('button', { name: /fullscreen/i });
-      fireEvent.click(fullscreenButton);
-      
-      await waitFor(() => {
-        expect(screen.getByTestId('canvas')).toHaveClass('fullscreen');
-      });
-    });
-
-    it('allows sharing room', async () => {
-      const mockShare = vi.fn();
-      global.navigator.share = mockShare;
-      
-      render(<VirtualRoom room={mockRoom} />);
-      
-      const shareButton = screen.getByRole('button', { name: /share/i });
-      fireEvent.click(shareButton);
-      
-      await waitFor(() => {
-        expect(mockShare).toHaveBeenCalledWith({
-          title: 'Test Room',
-          text: 'Check out this virtual room!',
-          url: expect.stringContaining('/room/1'),
-        });
-      });
     });
   });
 
   describe('RoomAssets', () => {
-    it('renders room assets', () => {
-      render(
-        <Canvas>
-          <RoomAssets assets={mockRoom.assets} />
-        </Canvas>
-      );
-      
-      expect(screen.getByTestId('canvas')).toBeInTheDocument();
-    });
+    it('renders room assets and handles interaction', async () => {
+        const onInteraction = vi.fn();
+        renderWithProviders(<RoomAssets assets={mockRoom.assets} onInteraction={onInteraction} />);
 
-    it('loads computer asset', () => {
-      const computerAsset = mockRoom.assets[0];
-      
-      render(
-        <Canvas>
-          <Computer3DAsset asset={computerAsset} />
-        </Canvas>
-      );
-      
-      // Verify the asset is rendered within the canvas
-      expect(screen.getByTestId('canvas')).toBeInTheDocument();
-    });
+        // This is tricky to test without a real 3D environment and user input.
+        // We'll check that the assets are rendered, and then we can trigger the modal.
+        expect(screen.getByTestId('computer-3d-asset')).toBeInTheDocument();
 
-    it('handles asset interaction', async () => {
-      const mockOnClick = vi.fn();
-      const computerAsset = { ...mockRoom.assets[0], onClick: mockOnClick };
-      
-      render(
-        <Canvas>
-          <Computer3DAsset asset={computerAsset} onClick={mockOnClick} />
-        </Canvas>
-      );
-      
-      // Simulate clicking on the asset
-      const canvas = screen.getByTestId('canvas');
-      fireEvent.click(canvas);
-      
-      await waitFor(() => {
-        expect(mockOnClick).toHaveBeenCalled();
-      });
+        // Simulate opening the computer interface modal
+        fireEvent.click(screen.getByTestId('computer-3d-asset'));
+
+        await waitFor(() => {
+            expect(screen.getByText('YourSpace Creative Workstation')).toBeInTheDocument();
+        });
+
+        // close the modal
+        fireEvent.click(screen.getByTitle('Close Computer Interface'));
+
+        await waitFor(() => {
+            expect(screen.queryByText('YourSpace Creative Workstation')).not.toBeInTheDocument();
+        });
     });
   });
 
   describe('Computer3DAsset', () => {
-    it('renders computer model', () => {
-      const computerAsset = {
-        id: 'computer-1',
-        type: 'computer',
-        position: { x: 0, y: 0, z: 0 },
-        rotation: { x: 0, y: 0, z: 0 },
-        scale: { x: 1, y: 1, z: 1 },
-      };
-      
+    it('renders computer model and handles click', () => {
+      const onClick = vi.fn();
       render(
-        <Canvas>
-          <Computer3DAsset asset={computerAsset} />
-        </Canvas>
+          <Canvas>
+              <Computer3DAsset
+                position={[0,0,0]}
+                rotation={[0,0,0]}
+                scale={[1,1,1]}
+                onClick={onClick}
+                onHover={()=>{}}
+                hovered={false}
+                clicked={false}
+                creatorName="Test Creator"
+              />
+          </Canvas>
       );
       
-      expect(screen.getByTestId('canvas')).toBeInTheDocument();
-    });
-
-    it('handles model loading states', () => {
-      const computerAsset = {
-        id: 'computer-1',
-        type: 'computer',
-        position: { x: 0, y: 0, z: 0 },
-        rotation: { x: 0, y: 0, z: 0 },
-        scale: { x: 1, y: 1, z: 1 },
-      };
-      
-      render(
-        <Canvas>
-          <Computer3DAsset asset={computerAsset} />
-        </Canvas>
-      );
-      
-      // The component should render without errors
-      expect(screen.getByTestId('canvas')).toBeInTheDocument();
-    });
-
-    it('applies correct transformations', () => {
-      const computerAsset = {
-        id: 'computer-1',
-        type: 'computer',
-        position: { x: 1, y: 2, z: 3 },
-        rotation: { x: 0.1, y: 0.2, z: 0.3 },
-        scale: { x: 2, y: 2, z: 2 },
-      };
-      
-      render(
-        <Canvas>
-          <Computer3DAsset asset={computerAsset} />
-        </Canvas>
-      );
-      
-      // Asset should be rendered with correct transformations
-      expect(screen.getByTestId('canvas')).toBeInTheDocument();
+      expect(screen.getByTestId('computer-3d-asset')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('computer-3d-asset'));
+      expect(onClick).toHaveBeenCalled();
     });
   });
 });

@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import ProfileBuilder from '../../components/profile/ProfileBuilder';
-import WidgetLibrary from '../../components/profile/WidgetLibrary';
-import WidgetRenderer from '../../components/profile/WidgetRenderer';
+import { ProfileBuilder } from '../../components/profile/ProfileBuilder';
+import { WidgetLibrary } from '../../components/profile/WidgetLibrary';
+import { WidgetRenderer } from '../../components/profile/WidgetRenderer';
 
 const mockProfile = {
   id: '1',
@@ -30,10 +30,14 @@ const mockProfile = {
   background: '/test-bg.jpg',
 };
 
+import { AuthProvider } from '../../contexts/AuthContext';
+
 const renderWithDnd = (component: React.ReactElement) => {
   return render(
     <DndProvider backend={HTML5Backend}>
-      {component}
+      <AuthProvider>
+        {component}
+      </AuthProvider>
     </DndProvider>
   );
 };
