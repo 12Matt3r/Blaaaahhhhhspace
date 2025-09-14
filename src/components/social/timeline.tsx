@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Heart, MessageCircle, Repeat2, Share, Bookmark, MoreHorizontal, ImageIcon, Smile, Calendar, MapPin } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import { socialApi } from '../../lib/api';
-import { Post } from '../../lib/supabase';
+import { Post } from '@/lib/supabaseClient';
 
 interface PostWithInteractions extends Post {
   likes_count: number;

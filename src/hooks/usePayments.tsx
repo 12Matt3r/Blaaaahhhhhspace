@@ -1,7 +1,7 @@
 // YourSpace Creative Labs - Payment Processing Hook
 import { useState } from 'react'
 import { useStripe, useElements, CardElement } from '@stripe/react-stripe-js'
-import { supabase } from '../lib/supabase'
+import { supabase } from '@/lib/supabaseClient'
 import { useAuth } from './useAuth'
 import toast from 'react-hot-toast'
 

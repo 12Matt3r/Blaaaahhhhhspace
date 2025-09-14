@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
-import { supabase } from '../../lib/supabase'
+import { supabase } from '@/lib/supabaseClient'
 import { toast } from 'react-hot-toast'
 
 const DiscordIcon = ({ className }: { className?: string }) => (

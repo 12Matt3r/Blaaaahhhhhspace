@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Track } from './AudioEngine';
 import { useMusicPlayer } from '../../contexts/MusicPlayerContext';
-import { supabase } from '../../lib/supabase';
+import { supabase } from '@/lib/supabaseClient';
 
 interface MusicPlayerProps {
   onClose: () => void;
@@ -253,6 +253,7 @@ const MusicPlayer: React.FC<MusicPlayerProps> = ({
                 onClick={() => musicPlayer.previousTrack()}
                 disabled={tracks.length === 0}
                 className="p-3 bg-gray-800 text-purple-300 rounded-xl hover:bg-purple-800/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                aria-label="Previous track"
               >
                 <SkipBack size={20} />
               </button>
@@ -261,6 +262,7 @@ const MusicPlayer: React.FC<MusicPlayerProps> = ({
                 onClick={handlePlayPause}
                 disabled={tracks.length === 0 || musicPlayer.isLoading}
                 className="p-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl hover:from-purple-700 hover:to-pink-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105"
+                aria-label={musicPlayer.isPlaying ? 'Pause' : 'Play'}
               >
                 {musicPlayer.isPlaying ? <Pause size={24} /> : <Play size={24} />}
               </button>
@@ -269,6 +271,7 @@ const MusicPlayer: React.FC<MusicPlayerProps> = ({
                 onClick={() => musicPlayer.nextTrack()}
                 disabled={tracks.length === 0}
                 className="p-3 bg-gray-800 text-purple-300 rounded-xl hover:bg-purple-800/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                aria-label="Next track"
               >
                 <SkipForward size={20} />
               </button>

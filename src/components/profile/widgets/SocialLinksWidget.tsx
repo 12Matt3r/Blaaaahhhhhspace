@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { WidgetConfig } from '../../../hooks/useProfileBuilder'
 import { useAuth } from '../../../hooks/useAuth'
-import { supabase } from '../../../lib/supabase'
+import { supabase } from '@/lib/supabaseClient'
 import { LinkIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline'
 
 interface SocialLinksWidgetProps {

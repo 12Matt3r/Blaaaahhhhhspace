@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+import { supabase } from '@/lib/supabaseClient';
 
 // Social media API functions
 export const socialApi = {

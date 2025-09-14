@@ -442,7 +442,7 @@ describe('Multi-Platform Content Distribution', () => {
       
       expect(screen.getByTestId('distribution-hub')).toBeInTheDocument();
       expect(screen.getByText('OmniNet Distribution Hub')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('Neural Beat Architect')).toBeInTheDocument();
+      expect(screen.getByText('Neural Beat Architect')).toBeInTheDocument();
     });
     
     it('should display platform information', () => {
@@ -653,7 +653,7 @@ describe('Multi-Platform Content Distribution', () => {
       
       expect(screen.getByTestId('total-reach')).toHaveTextContent('Total Reach: 15,347,892');
       expect(screen.getByTestId('total-engagement')).toHaveTextContent('Total Engagement: 1,234,567');
-      expect(screen.getByTestId('total-revenue')).toHaveTextContent('Total Revenue: $45,679');
+      expect(screen.getByTestId('total-revenue')).toHaveTextContent('Total Revenue: $45,678.9');
       expect(screen.getByTestId('avg-performance')).toHaveTextContent('Avg Performance Score: 87.3/100');
     });
     

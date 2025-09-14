@@ -1,88 +1,21 @@
-// Virtual Room Content Component
-// Contains the actual 3D scene elements
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { FirstPersonControls } from '@react-three/drei';
+import { useRotateY } from '../../hooks/useRotateY';
+import React from 'react';
 
-import React from 'react'
-import { RoomStructure } from './RoomStructure'
-import { RoomAssets } from './RoomAssets'
-import { RoomLighting } from './RoomLighting'
-import { FirstPersonControls } from './FirstPersonControls'
-import { Sky } from '@react-three/drei'
-
-interface VirtualRoomContentProps {
-  roomData?: any
-  roomId?: string
-  onInteraction?: (type: string, data: any) => void
-  enableControls?: boolean
-  readOnly?: boolean
-}
-
-export const VirtualRoomContent: React.FC<VirtualRoomContentProps> = ({
-  roomData,
-  roomId,
-  onInteraction,
-  enableControls = true,
-  readOnly = false
-}) => {
-  const handleAssetInteraction = (assetId: string, interactionType: string, data: any) => {
-    if (onInteraction) {
-      onInteraction('asset_interaction', {
-        assetId,
-        interactionType,
-        data,
-        roomId,
-        timestamp: Date.now()
-      })
-    }
-  }
+export function VirtualRoomContent() {
+  const ref = useRotateY(0.6);
 
   return (
     <>
-      {/* Sky/Environment */}
-      <Sky 
-        sunPosition={[0, 1, 0]} 
-        turbidity={8}
-        rayleigh={6}
-        mieCoefficient={0.005}
-        mieDirectionalG={0.8}
-        inclination={0} // Noon
-        azimuth={0.25} // North
-      />
-      
-      {/* Lighting System */}
-      <RoomLighting 
-        config={roomData?.ambient_lighting || { intensity: 0.3, color: '#ffffff' }}
-        roomAssets={roomData?.assets || []}
-      />
-      
-      {/* Room Structure (walls, floor, ceiling) */}
-      <RoomStructure 
-        config={roomData?.room_config || {}}
-        theme={roomData?.theme || 'modern'}
-        floorTexture={roomData?.floor_texture}
-        wallTexture={roomData?.wall_texture}
-        ceilingTexture={roomData?.ceiling_texture}
-        backgroundColor={roomData?.background_color || '#f8f8f8'}
-      />
-      
-      {/* Room Assets (furniture, artwork, etc.) */}
-      <RoomAssets 
-        roomId={roomId}
-        assets={roomData?.assets || []}
-        onInteraction={handleAssetInteraction}
-        readOnly={readOnly}
-        creatorName={roomData?.profiles?.display_name || roomData?.profiles?.username || 'Creator'}
-      />
-      
-      {/* First Person Controls */}
-      {enableControls && (
-        <FirstPersonControls 
-          onMove={(position) => {
-            if (onInteraction) {
-              onInteraction('player_move', { position, roomId, timestamp: Date.now() })
-            }
-          }}
-        />
-      )}
+      <group name="RoomRoot">
+        <mesh name="CenterCube" ref={ref}>
+          <boxGeometry args={[1,1,1]} />
+          <meshStandardMaterial />
+        </mesh>
+      </group>
+      <FirstPersonControls />
     </>
-  )
+  );
 }

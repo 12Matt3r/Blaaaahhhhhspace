@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { AudioEngine, useAudioEngine, Track, AudioState } from './AudioEngine';
-import { supabase } from '../../lib/supabase';
+import { supabase } from '@/lib/supabaseClient';
 import { Play, Pause, SkipBack, SkipForward, Volume2, X, Music } from 'lucide-react';
 
 interface GlobalMusicContextType {
@@ -12,7 +12,7 @@ interface GlobalMusicContextType {
   showFullPlayer: () => void;
 }
 
-const GlobalMusicContext = createContext<GlobalMusicContextType | null>(null);
+export const GlobalMusicContext = createContext<GlobalMusicContextType | null>(null);
 
 export const useGlobalMusic = () => {
   const context = useContext(GlobalMusicContext);

@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useVirtualRooms, VirtualRoom } from '../../hooks/useVirtualRooms'
-import { VirtualRoom as VirtualRoomComponent } from '../../components/room/VirtualRoom.full'
+import { default as VirtualRoomComponent } from '../../components/room/VirtualRoom'
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner'
 import { useAuth } from '../../hooks/useAuth'
 import {

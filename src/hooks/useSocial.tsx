@@ -1,6 +1,6 @@
 // YourSpace Creative Labs - Social Media API Hooks
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabaseClient';
 import {
   Post,
   SocialUser,

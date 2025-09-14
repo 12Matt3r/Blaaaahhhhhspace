@@ -34,31 +34,6 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
-// Mock Supabase
-vi.mock('../lib/supabase', () => ({
-  supabase: {
-    auth: {
-      getUser: vi.fn(),
-      signIn: vi.fn(),
-      signOut: vi.fn(),
-      onAuthStateChange: vi.fn(),
-    },
-    from: vi.fn(() => ({
-      select: vi.fn(),
-      insert: vi.fn(),
-      update: vi.fn(),
-      delete: vi.fn(),
-      upsert: vi.fn(),
-    })),
-    storage: {
-      from: vi.fn(() => ({
-        upload: vi.fn(),
-        download: vi.fn(),
-        remove: vi.fn(),
-      })),
-    },
-  },
-}));
 
 // Mock Web Audio API
 const mockAudioContext = {
@@ -78,3 +53,34 @@ const mockAudioContext = {
 
 global.AudioContext = vi.fn(() => mockAudioContext) as any;
 global.webkitAudioContext = vi.fn(() => mockAudioContext) as any;
+
+import { createSupabaseMock } from '../tests/mocks/supabaseMock';
+
+// Mock window.alert
+window.alert = vi.fn();
+
+// The useAuth hook and AuthProvider should not be mocked for integration tests
+// vi.mock('@/hooks/useAuth', () => ({
+//   useAuth: vi.fn(() => ({
+//     user: null,
+//     loading: false,
+//     signIn: vi.fn(),
+//     signOut: vi.fn(),
+//     error: null,
+//   })),
+//   AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+// }));
+
+vi.mock('@/hooks/useDiscord', () => ({
+  useDiscord: vi.fn(() => ({
+    // Add mock implementation for useDiscord if needed
+  })),
+}));
+
+// This mock is being moved to the test file itself to deal with hoisting issues.
+
+vi.mock('@/components/effects/ParticleBackground', () => ({
+  ParticleBackground: () => <div data-testid="particle-background" />,
+}));
+
+// This mock is being moved to the test file itself to deal with hoisting issues.

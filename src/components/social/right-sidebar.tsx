@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import { socialApi } from '../../lib/api';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 
 interface TrendingHashtag {
   id: string;

@@ -1,7 +1,7 @@
 // YourSpace Creative Labs - EPK Builder Component
 import { useState, useEffect } from 'react'
 import { useAuth } from '../../hooks/useAuth'
-import { supabase } from '../../lib/supabase'
+import { supabase } from '@/lib/supabaseClient'
 import { toast } from 'react-hot-toast'
 import {
   ChevronLeftIcon,

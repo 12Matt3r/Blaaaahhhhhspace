@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from './useAuth'
-import { supabase } from '../lib/supabase'
+import { supabase } from '@/lib/supabaseClient'
 
 export interface WidgetConfig {
   id: string

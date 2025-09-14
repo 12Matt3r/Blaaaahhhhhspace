@@ -2,7 +2,7 @@
 import { useState, useRef } from 'react'
 import { motion, PanInfo, useAnimation } from 'framer-motion'
 import { Heart, X, Eye, Play, Users, Sparkles, Home } from 'lucide-react'
-import { Profile } from '../../lib/supabase'
+import { Profile } from '@/lib/supabaseClient'
 import { Button } from '../ui/button'
 import { cn } from '../../lib/utils'
 import { Link } from 'react-router-dom'

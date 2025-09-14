@@ -1,7 +1,7 @@
 // YourSpace Creative Labs - Live Stream Manager Component
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import { supabase } from '../../lib/supabase';
+import { supabase } from '@/lib/supabaseClient';
 import { useStreamingSession } from '../../hooks/useStreamingSession';
 import {
   VideoCameraIcon,

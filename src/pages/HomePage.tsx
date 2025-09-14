@@ -14,7 +14,7 @@ import {
   HomeIcon
 } from '@heroicons/react/24/outline'
 import { formatRelativeTime } from '../lib/utils'
-import { VirtualRoom } from '../components/room/VirtualRoom'
+import VirtualRoom from '../components/room/VirtualRoom'
 import { EPKComputerModal } from '../components/room/EPKComputerModal'
 
 export const HomePage = () => {

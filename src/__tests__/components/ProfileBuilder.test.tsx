@@ -1,10 +1,50 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+vi.mock('@/lib/supabaseClient');
+vi.mock('@/hooks/useProfileBuilder', () => ({
+  useProfileBuilder: vi.fn(() => ({
+    layouts: {
+      desktop: { widgets: [
+        { id: 'widget-1', type: 'about-section', position: { x: 0, y: 0 }, size: { width: 12, height: 4 }, data: { content: 'Test about content' }, isVisible: true, zIndex: 1 },
+        { id: 'widget-2', type: 'audio-player', position: { x: 0, y: 4 }, size: { width: 6, height: 8 }, data: { tracks: [{ id: '1', title: 'Test Song', artist: 'Test Artist', plays: 100, likes: 10 }] }, isVisible: true, zIndex: 2 },
+      ] },
+      mobile: { widgets: [] },
+    },
+    activeLayout: { widgets: [
+      { id: 'widget-1', type: 'about-section', position: { x: 0, y: 0 }, size: { width: 12, height: 4 }, data: { content: 'Test about content' }, isVisible: true, zIndex: 1 },
+      { id: 'widget-2', type: 'audio-player', position: { x: 0, y: 4 }, size: { width: 6, height: 8 }, data: { tracks: [{ id: '1', title: 'Test Song', artist: 'Test Artist', plays: 100, likes: 10 }] }, isVisible: true, zIndex: 2 },
+    ] },
+    widgets: [
+      { id: 'widget-1', type: 'about-section', position: { x: 0, y: 0 }, size: { width: 12, height: 4 }, data: { content: 'Test about content' }, isVisible: true, zIndex: 1 },
+      { id: 'widget-2', type: 'audio-player', position: { x: 0, y: 4 }, size: { width: 6, height: 8 }, data: { tracks: [{ id: '1', title: 'Test Song', artist: 'Test Artist', plays: 100, likes: 10 }] }, isVisible: true, zIndex: 2 },
+    ],
+    setWidgets: vi.fn(),
+    saveLayout: vi.fn(),
+    loading: false,
+    error: null,
+  })),
+}));
+
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { ProfileBuilder } from '../../components/profile/ProfileBuilder';
 import { WidgetLibrary } from '../../components/profile/WidgetLibrary';
 import { WidgetRenderer } from '../../components/profile/WidgetRenderer';
+
+vi.mock('@/components/profile/widgets/PortfolioGalleryWidget', () => ({ PortfolioGalleryWidget: () => <div data-testid="portfolio-gallery-widget" /> }));
+vi.mock('@/components/profile/widgets/AboutSectionWidget', () => ({ AboutSectionWidget: ({widget}: any) => <div data-testid="about-section-widget">{widget.data.content}</div> }));
+vi.mock('@/components/profile/widgets/SocialLinksWidget', () => ({ SocialLinksWidget: () => <div data-testid="social-links-widget" /> }));
+vi.mock('@/components/profile/widgets/ShopWidget', () => ({ ShopWidget: () => <div data-testid="shop-widget" /> }));
+vi.mock('@/components/profile/widgets/CollaborationBoardWidget', () => ({ CollaborationBoardWidget: () => <div data-testid="collaboration-board-widget" /> }));
+vi.mock('@/components/profile/widgets/LearningProgressWidget', () => ({ LearningProgressWidget: () => <div data-testid="learning-progress-widget" /> }));
+vi.mock('@/components/profile/widgets/AudioPlayerWidget', () => ({ AudioPlayerWidget: ({widget}: any) => <div data-testid="audio-player-widget">{widget.data.tracks[0].title} {widget.data.tracks[0].artist}</div> }));
+vi.mock('@/components/profile/widgets/VideoShowcaseWidget', () => ({ VideoShowcaseWidget: () => <div data-testid="video-showcase-widget" /> }));
+vi.mock('@/components/profile/widgets/BlogUpdatesWidget', () => ({ BlogUpdatesWidget: () => <div data-testid="blog-updates-widget" /> }));
+vi.mock('@/components/profile/widgets/ContactWidget', () => ({ ContactWidget: () => <div data-testid="contact-widget" /> }));
+vi.mock('@/components/profile/widgets/StatisticsWidget', () => ({ StatisticsWidget: () => <div data-testid="statistics-widget" /> }));
+vi.mock('@/components/profile/widgets/FeaturedContentWidget', () => ({ FeaturedContentWidget: () => <div data-testid="featured-content-widget" /> }));
 
 const mockProfile = {
   id: '1',
@@ -30,14 +70,14 @@ const mockProfile = {
   background: '/test-bg.jpg',
 };
 
-import { AuthProvider } from '../../contexts/AuthContext';
+import { MemoryRouter } from 'react-router-dom';
 
 const renderWithDnd = (component: React.ReactElement) => {
   return render(
     <DndProvider backend={HTML5Backend}>
-      <AuthProvider>
+      <MemoryRouter>
         {component}
-      </AuthProvider>
+      </MemoryRouter>
     </DndProvider>
   );
 };
@@ -60,12 +100,12 @@ describe('Profile Builder Components', () => {
       renderWithDnd(<ProfileBuilder />);
       
       // Find and click on a widget in the library
-      const aboutWidget = screen.getByText(/about section/i);
+      const aboutWidget = screen.getByText(/about me/i);
       fireEvent.click(aboutWidget);
       
       // Verify widget was added to canvas
       await waitFor(() => {
-        expect(screen.getByText(/about/i)).toBeInTheDocument();
+        expect(screen.getByTestId('about-section-widget')).toBeInTheDocument();
       });
     });
 
@@ -73,12 +113,12 @@ describe('Profile Builder Components', () => {
       renderWithDnd(<ProfileBuilder />);
       
       // Add a widget first
-      const aboutWidget = screen.getByText(/about section/i);
+      const aboutWidget = screen.getByText(/about me/i);
       fireEvent.click(aboutWidget);
       
       // Click on the added widget
       await waitFor(() => {
-        const addedWidget = screen.getByTestId('widget-about');
+        const addedWidget = screen.getByTestId('about-section-widget');
         fireEvent.click(addedWidget);
       });
       
@@ -95,13 +135,27 @@ describe('Profile Builder Components', () => {
       fireEvent.click(previewButton);
       
       await waitFor(() => {
-        expect(screen.getByText(/profile preview/i)).toBeInTheDocument();
+        expect(screen.getAllByText(/profile preview/i)[0]).toBeInTheDocument();
       });
     });
 
     it('saves profile changes', async () => {
       const mockSave = vi.fn();
-      renderWithDnd(<ProfileBuilder onSave={mockSave} />);
+      const { useProfileBuilder } = await import('@/hooks/useProfileBuilder');
+      (useProfileBuilder as vi.Mock).mockReturnValue({
+        layouts: {
+          desktop: { widgets: [] },
+          mobile: { widgets: [] },
+        },
+        activeLayout: { widgets: [] },
+        widgets: [],
+        setWidgets: vi.fn(),
+        saveLayout: mockSave,
+        loading: false,
+        error: null,
+      });
+
+      renderWithDnd(<ProfileBuilder />);
       
       const saveButton = screen.getByRole('button', { name: /save/i });
       fireEvent.click(saveButton);
@@ -116,33 +170,38 @@ describe('Profile Builder Components', () => {
     it('renders available widget types', () => {
       renderWithDnd(<WidgetLibrary />);
       
-      expect(screen.getByText(/about section/i)).toBeInTheDocument();
-      expect(screen.getByText(/music player/i)).toBeInTheDocument();
+      expect(screen.getByText(/about me/i)).toBeInTheDocument();
+      expect(screen.getByText(/audio player/i)).toBeInTheDocument();
       expect(screen.getByText(/social links/i)).toBeInTheDocument();
-      expect(screen.getByText(/gallery/i)).toBeInTheDocument();
+      expect(screen.getByText(/portfolio gallery/i)).toBeInTheDocument();
     });
 
     it('shows widget descriptions on hover', async () => {
       renderWithDnd(<WidgetLibrary />);
       
-      const aboutWidget = screen.getByText(/about section/i);
+      const aboutWidget = screen.getByText(/about me/i);
       fireEvent.mouseEnter(aboutWidget);
       
       await waitFor(() => {
-        expect(screen.getByText(/add information about yourself/i)).toBeInTheDocument();
+        expect(screen.getByText(/tell your story with a personal introduction/i)).toBeInTheDocument();
       });
     });
 
     it('filters widgets by category', async () => {
+      const user = userEvent.setup();
       renderWithDnd(<WidgetLibrary />);
       
-      const mediaCategory = screen.getByText(/media/i);
-      fireEvent.click(mediaCategory);
+      // The select element does not have an accessible label, so we find it by its role
+      // and assume it's the first one for category filtering.
+      const categorySelect = screen.getAllByRole('combobox')[0];
+
+      // Select the 'media' category
+      await user.selectOptions(categorySelect, 'media');
       
       await waitFor(() => {
-        expect(screen.getByText(/music player/i)).toBeInTheDocument();
-        expect(screen.getByText(/gallery/i)).toBeInTheDocument();
-        expect(screen.queryByText(/about section/i)).not.toBeInTheDocument();
+        expect(screen.getByText(/audio player/i)).toBeInTheDocument();
+        expect(screen.getByText(/video showcase/i)).toBeInTheDocument();
+        expect(screen.queryByText(/about me/i)).not.toBeInTheDocument();
       });
     });
   });
@@ -151,9 +210,9 @@ describe('Profile Builder Components', () => {
     it('renders about widget correctly', () => {
       const aboutWidget = {
         id: 'test-about',
-        type: 'about',
+        type: 'about-section',
         data: { content: 'Test about content' },
-        visible: true,
+      isVisible: true,
       };
       
       render(<WidgetRenderer widget={aboutWidget} />);
@@ -164,27 +223,29 @@ describe('Profile Builder Components', () => {
     it('renders music widget correctly', () => {
       const musicWidget = {
         id: 'test-music',
-        type: 'music',
+        type: 'audio-player',
         data: { 
           tracks: [
-            { id: '1', title: 'Test Song', artist: 'Test Artist' }
+            { id: '1', title: 'Neon Nights', artist: 'Alex Chen', plays: 100, likes: 10, genre: 'Synthwave', duration: '3:42' }
           ] 
         },
-        visible: true,
+      isVisible: true,
       };
       
       render(<WidgetRenderer widget={musicWidget} />);
       
-      expect(screen.getByText('Test Song')).toBeInTheDocument();
-      expect(screen.getByText('Test Artist')).toBeInTheDocument();
+      const widgetElement = screen.getByTestId('audio-player-widget');
+      expect(widgetElement).toBeInTheDocument();
+      expect(widgetElement).toHaveTextContent('Neon Nights');
+      expect(widgetElement).toHaveTextContent('Alex Chen');
     });
 
     it('does not render invisible widgets', () => {
       const hiddenWidget = {
         id: 'test-hidden',
-        type: 'about',
+        type: 'about-section',
         data: { content: 'Hidden content' },
-        visible: false,
+        isVisible: false,
       };
       
       render(<WidgetRenderer widget={hiddenWidget} />);
@@ -197,12 +258,12 @@ describe('Profile Builder Components', () => {
         id: 'test-unknown',
         type: 'unknown-type',
         data: {},
-        visible: true,
+        isVisible: true,
       };
       
       render(<WidgetRenderer widget={unknownWidget} />);
       
-      expect(screen.getByText(/unsupported widget type/i)).toBeInTheDocument();
+      expect(screen.getByText(/Unknown Widget/i)).toBeInTheDocument();
     });
   });
 });

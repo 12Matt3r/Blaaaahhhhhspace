@@ -5,7 +5,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { ParticleBackground } from '../../components/effects/ParticleBackground'
 import { DiscordLogin } from '../../components/auth/DiscordLogin'
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline'
-import { isValidEmail } from '../../lib/utils'
+import { validateEmail as isValidEmail } from '../../lib/utils'
 
 export const LoginPage = () => {
   const { user, signIn, loading } = useAuth()

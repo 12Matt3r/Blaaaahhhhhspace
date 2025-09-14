@@ -1,7 +1,7 @@
 // YourSpace Creative Labs - Authentication Hook
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react'
 import { User, Session, AuthError } from '@supabase/supabase-js'
-import { supabase, Profile } from '../lib/supabase'
+import { supabase, Profile } from '@/lib/supabaseClient'
 import toast from 'react-hot-toast'
 
 interface AuthContextType {

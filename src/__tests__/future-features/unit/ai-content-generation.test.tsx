@@ -2,7 +2,7 @@
 // Testing AI music, art, and video generation features
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { futureUsers } from '../../../../tests/fixtures/future-users';
 import { marketplaceData } from '../../../../tests/fixtures/marketplace-data';
@@ -49,6 +49,7 @@ const MockAIMusicStudio = ({ user, onTrackGenerated }: any) => (
         max="300" 
         defaultValue="120" 
         data-testid="duration-slider"
+        onChange={() => {}}
       />
       <label>Duration: 120s</label>
       
@@ -58,6 +59,7 @@ const MockAIMusicStudio = ({ user, onTrackGenerated }: any) => (
         max="180" 
         defaultValue="128" 
         data-testid="bpm-slider"
+        onChange={() => {}}
       />
       <label>BPM: 128</label>
     </div>
@@ -162,7 +164,7 @@ describe('AI-Powered Content Generation', () => {
       
       expect(screen.getByTestId('ai-music-studio')).toBeInTheDocument();
       expect(screen.getByText('Neural Beat Architect Studio')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('Neural Beat Architect')).toBeInTheDocument();
+      expect(screen.getByText('Neural Beat Architect')).toBeInTheDocument();
     });
     
     it('should allow selection of AI models and genres', async () => {
@@ -223,11 +225,8 @@ describe('AI-Powered Content Generation', () => {
       const durationSlider = screen.getByTestId('duration-slider');
       const bpmSlider = screen.getByTestId('bpm-slider');
       
-      await user.clear(durationSlider);
-      await user.type(durationSlider, '180');
-      
-      await user.clear(bpmSlider);
-      await user.type(bpmSlider, '140');
+      fireEvent.change(durationSlider, { target: { value: '180' } });
+      fireEvent.change(bpmSlider, { target: { value: '140' } });
       
       expect(durationSlider).toHaveValue('180');
       expect(bpmSlider).toHaveValue('140');

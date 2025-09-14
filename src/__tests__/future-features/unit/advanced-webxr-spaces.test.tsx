@@ -2,7 +2,7 @@
 // Testing VR/AR environments, spatial audio, and immersive interactions
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { futureUsers } from '../../../../tests/fixtures/future-users';
 import { vrEnvironments } from '../../../../tests/fixtures/vr-environments';
@@ -461,7 +461,7 @@ describe('Advanced WebXR Virtual Spaces', () => {
       );
       
       expect(screen.getByTestId('spatial-audio-system')).toBeInTheDocument();
-      expect(screen.getByText('Spatial Audio')).toBeInTheDocument();
+      expect(screen.getAllByText('Spatial Audio').length).toBeGreaterThan(0);
     });
     
     it('should display audio source information', () => {
@@ -494,10 +494,9 @@ describe('Advanced WebXR Virtual Spaces', () => {
       );
       
       const volumeSlider = screen.getByTestId('volume-slider-0');
-      await user.clear(volumeSlider);
-      await user.type(volumeSlider, '80');
+      fireEvent.change(volumeSlider, { target: { value: '80' } });
       
-      expect(mockOnVolumeChange).toHaveBeenCalled();
+      expect(mockOnVolumeChange).toHaveBeenCalledWith(0, 80);
     });
     
     it('should provide audio setting controls', () => {

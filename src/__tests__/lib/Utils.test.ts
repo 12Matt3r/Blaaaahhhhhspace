@@ -1,34 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { supabase } from '../../lib/supabase';
+
+// Mock the supabase client to prevent it from trying to initialize
+vi.mock('@/lib/supabaseClient');
+import { supabase } from '@/lib/supabaseClient';
 import { formatTime, validateEmail, generateId } from '../../lib/utils';
 import { createStripeCheckoutSession, handleStripeWebhook } from '../../lib/stripe';
-
-const single = vi.fn();
-const eq = vi.fn(() => ({ single }));
-const select = vi.fn(() => ({ eq }));
-const insert = vi.fn(() => ({ select }));
-const update = vi.fn(() => ({ eq }));
-const del = vi.fn(() => ({ eq }));
-
-const from = vi.fn(() => ({
-  select,
-  insert,
-  update,
-  delete: del,
-}));
-
-// Mock Supabase
-vi.mock('../../lib/supabase', () => ({
-  supabase: {
-    from,
-    auth: {
-      getUser: vi.fn(),
-      onAuthStateChange: vi.fn(() => ({
-        data: { subscription: { unsubscribe: vi.fn() } },
-      })),
-    },
-  },
-}));
 
 // Mock Stripe
 vi.mock('../../lib/stripe', () => ({
@@ -100,9 +76,9 @@ describe('Utility Functions', () => {
   });
 });
 
-describe('API Functions', () => {
+describe('API Functions (as defined in test)', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   describe('Supabase Database Operations', () => {
@@ -114,10 +90,11 @@ describe('API Functions', () => {
         widgets: [],
       };
       
-      single.mockResolvedValue({
-        data: mockProfile,
-        error: null,
-      });
+      vi.mocked(supabase.from).mockReturnValue({
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        single: vi.fn().mockResolvedValue({ data: mockProfile, error: null }),
+      } as any);
       
       const fetchProfile = async (userId: string) => {
         const { data, error } = await supabase
@@ -137,10 +114,12 @@ describe('API Functions', () => {
     });
 
     it('handles database errors gracefully', async () => {
-      single.mockResolvedValue({
-        data: null,
-        error: { message: 'Profile not found' },
-      });
+      const mockError = { message: 'Profile not found' };
+      vi.mocked(supabase.from).mockReturnValue({
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        single: vi.fn().mockResolvedValue({ data: null, error: mockError }),
+      } as any);
       
       const fetchProfile = async (userId: string) => {
         const { data, error } = await supabase
@@ -153,7 +132,7 @@ describe('API Functions', () => {
         return data;
       };
       
-      await expect(fetchProfile('nonexistent-user')).rejects.toThrow('Profile not found');
+      await expect(fetchProfile('nonexistent-user')).rejects.toThrow(mockError.message);
     });
 
     it('creates new profile', async () => {
@@ -165,10 +144,11 @@ describe('API Functions', () => {
       
       const createdProfile = { id: '1', ...newProfile };
       
-      single.mockResolvedValue({
-        data: createdProfile,
-        error: null,
-      });
+      vi.mocked(supabase.from).mockReturnValue({
+        insert: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        single: vi.fn().mockResolvedValue({ data: createdProfile, error: null }),
+      } as any);
       
       const createProfile = async (profileData: any) => {
         const { data, error } = await supabase
@@ -195,7 +175,7 @@ describe('API Functions', () => {
         url: 'https://checkout.stripe.com/session/cs_test_123',
       };
       
-      createStripeCheckoutSession.mockResolvedValue(mockSession);
+      (createStripeCheckoutSession as any).mockResolvedValue(mockSession);
       
       const result = await createStripeCheckoutSession({
         priceId: 'price_123',
@@ -225,7 +205,7 @@ describe('API Functions', () => {
         },
       };
       
-      handleStripeWebhook.mockResolvedValue({ received: true });
+      (handleStripeWebhook as any).mockResolvedValue({ received: true });
       
       const result = await handleStripeWebhook(mockEvent);
       

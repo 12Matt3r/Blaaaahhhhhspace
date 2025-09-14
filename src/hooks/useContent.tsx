@@ -1,6 +1,6 @@
 // YourSpace Creative Labs - Content Management Hook
 import { useState, useEffect } from 'react'
-import { supabase, Content } from '../lib/supabase'
+import { supabase, Content } from '@/lib/supabaseClient'
 import { useAuth } from './useAuth'
 import toast from 'react-hot-toast'
 

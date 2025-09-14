@@ -46,3 +46,7 @@ pids
 # Temporary folders
 tmp/
 temp/
+
+# Vitest
+coverage/
+.vitest-cache

@@ -16,7 +16,7 @@ import {
   Minimize2
 } from 'lucide-react';
 import { useGlobalMusic } from './GlobalMusicProvider';
-import { supabase } from '../../lib/supabase';
+import { supabase } from '@/lib/supabaseClient';
 
 interface FullMusicPlayerProps {
   onClose: () => void;

@@ -585,7 +585,7 @@ describe('Enhanced Security & Privacy Controls', () => {
       
       expect(screen.getByTestId('privacy-control-center')).toBeInTheDocument();
       expect(screen.getByText('Neural Privacy Fortress')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('Neural Beat Architect')).toBeInTheDocument();
+      expect(screen.getByText('Neural Beat Architect')).toBeInTheDocument();
     });
     
     it('should display profile privacy settings', () => {

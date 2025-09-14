@@ -34,6 +34,10 @@ const WIDGET_COMPONENTS: Record<WidgetType, React.ComponentType<{ widget: Widget
 }
 
 export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ widget, className = '' }) => {
+  if (!widget.isVisible) {
+    return null;
+  }
+
   const WidgetComponent = WIDGET_COMPONENTS[widget.type]
   
   if (!WidgetComponent) {

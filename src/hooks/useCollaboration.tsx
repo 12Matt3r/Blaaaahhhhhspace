@@ -1,6 +1,6 @@
 // YourSpace Creative Labs - Real-time Collaboration Hook
 import { useState, useEffect } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase } from '@/lib/supabaseClient'
 import { useAuth } from './useAuth'
 import toast from 'react-hot-toast'
 

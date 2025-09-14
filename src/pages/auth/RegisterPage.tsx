@@ -4,7 +4,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { ParticleBackground } from '../../components/effects/ParticleBackground'
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline'
-import { isValidEmail } from '../../lib/utils'
+import { validateEmail as isValidEmail } from '../../lib/utils'
 
 export const RegisterPage = () => {
   const { user, signUp, loading } = useAuth()
@@ -65,7 +65,9 @@ export const RegisterPage = () => {
       formData.email, 
       formData.password,
       {
-        display_name: formData.displayName
+        data: {
+          display_name: formData.displayName
+        }
       }
     )
     

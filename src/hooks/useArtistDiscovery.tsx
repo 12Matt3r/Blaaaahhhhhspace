@@ -1,6 +1,6 @@
 // YourSpace Creative Labs - Artist Discovery Hook
 import { useState, useCallback } from 'react'
-import { supabase, Profile } from '../lib/supabase'
+import { supabase, Profile } from '@/lib/supabaseClient'
 import { useAuth } from './useAuth'
 import toast from 'react-hot-toast'
 

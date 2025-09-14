@@ -1,8 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
-import { ThemeProvider } from './components/theme/ThemeProvider';
-import { GlobalMusicProvider } from './components/music/GlobalMusicProvider';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
@@ -30,141 +27,133 @@ import './App.css';
 
 function App() {
   return (
-    <Router>
-      <AuthProvider>
-        <ThemeProvider>
-          <GlobalMusicProvider>
-            <div className="App">
-              <Routes>
-                {/* Auth routes without layout */}
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/auth/discord/callback" element={<DiscordCallbackPage />} />
+    <div className="App">
+      <Routes>
+        {/* Auth routes without layout */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/auth/discord/callback" element={<DiscordCallbackPage />} />
 
-                {/* Main app routes with layout */}
-                <Route path="/" element={
-                  <Layout>
-                    <HomePage />
-                  </Layout>
-                } />
-                
-                <Route path="/discover" element={
-                  <Layout>
-                    <DiscoverPage />
-                  </Layout>
-                } />
-                
-                <Route path="/social" element={
-                  <Layout>
-                    <SocialFeedPage />
-                  </Layout>
-                } />
-                
-                <Route path="/discover-artists" element={
-                  <Layout>
-                    <ArtistDiscoveryPage />
-                  </Layout>
-                } />
-                
-                <Route path="/marketplace" element={
-                  <Layout>
-                    <MarketplacePage />
-                  </Layout>
-                } />
-                
-                <Route path="/rooms" element={
-                  <Layout>
-                    <VirtualRoomsPage />
-                  </Layout>
-                } />
-                
-                <Route path="/rooms/:id" element={
-                  <Layout>
-                    <VirtualRoomViewPage />
-                  </Layout>
-                } />
+        {/* Main app routes with layout */}
+        <Route path="/" element={
+          <Layout>
+            <HomePage />
+          </Layout>
+        } />
 
-                {/* Protected routes */}
-                <Route path="/create" element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <CreatePage />
-                    </Layout>
-                  </ProtectedRoute>
-                } />
-                
-                <Route path="/collaborate" element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <CollaboratePage />
-                    </Layout>
-                  </ProtectedRoute>
-                } />
-                
-                <Route path="/messages" element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <MessagesPage />
-                    </Layout>
-                  </ProtectedRoute>
-                } />
-                
-                <Route path="/rooms/manage" element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <MyVirtualRoomsPage />
-                    </Layout>
-                  </ProtectedRoute>
-                } />
-                
-                <Route path="/rooms/edit/:id" element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <VirtualRoomEditorPage />
-                    </Layout>
-                  </ProtectedRoute>
-                } />
-                
-                <Route path="/studio" element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <CreatorStudioPage />
-                    </Layout>
-                  </ProtectedRoute>
-                } />
-                
-                <Route path="/analytics" element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <AnalyticsPage />
-                    </Layout>
-                  </ProtectedRoute>
-                } />
-                
-                <Route path="/profile" element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <ProfilePage />
-                    </Layout>
-                  </ProtectedRoute>
-                } />
-                
-                <Route path="/settings" element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <SettingsPage />
-                    </Layout>
-                  </ProtectedRoute>
-                } />
+        <Route path="/discover" element={
+          <Layout>
+            <DiscoverPage />
+          </Layout>
+        } />
 
-                {/* Fallback route */}
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </div>
-          </GlobalMusicProvider>
-        </ThemeProvider>
-      </AuthProvider>
-    </Router>
+        <Route path="/social" element={
+          <Layout>
+            <SocialFeedPage />
+          </Layout>
+        } />
+
+        <Route path="/discover-artists" element={
+          <Layout>
+            <ArtistDiscoveryPage />
+          </Layout>
+        } />
+
+        <Route path="/marketplace" element={
+          <Layout>
+            <MarketplacePage />
+          </Layout>
+        } />
+
+        <Route path="/rooms" element={
+          <Layout>
+            <VirtualRoomsPage />
+          </Layout>
+        } />
+
+        <Route path="/rooms/:id" element={
+          <Layout>
+            <VirtualRoomViewPage />
+          </Layout>
+        } />
+
+        {/* Protected routes */}
+        <Route path="/create" element={
+          <ProtectedRoute>
+            <Layout>
+              <CreatePage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/collaborate" element={
+          <ProtectedRoute>
+            <Layout>
+              <CollaboratePage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/messages" element={
+          <ProtectedRoute>
+            <Layout>
+              <MessagesPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/rooms/manage" element={
+          <ProtectedRoute>
+            <Layout>
+              <MyVirtualRoomsPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/rooms/edit/:id" element={
+          <ProtectedRoute>
+            <Layout>
+              <VirtualRoomEditorPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/studio" element={
+          <ProtectedRoute>
+            <Layout>
+              <CreatorStudioPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/analytics" element={
+          <ProtectedRoute>
+            <Layout>
+              <AnalyticsPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/profile" element={
+          <ProtectedRoute>
+            <Layout>
+              <ProfilePage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/settings" element={
+          <ProtectedRoute>
+            <Layout>
+              <SettingsPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        {/* Fallback route */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div>
   );
 }
 

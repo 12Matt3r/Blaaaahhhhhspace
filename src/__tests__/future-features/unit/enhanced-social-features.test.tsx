@@ -299,7 +299,7 @@ describe('Enhanced Social Features', () => {
       
       expect(screen.getByTestId('live-stream-studio')).toBeInTheDocument();
       expect(screen.getByText('NeuroStream Broadcasting Studio')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('Neural Beat Architect')).toBeInTheDocument();
+      expect(screen.getByText('Neural Beat Architect')).toBeInTheDocument();
     });
     
     it('should allow stream configuration', async () => {

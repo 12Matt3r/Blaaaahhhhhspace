@@ -1,7 +1,7 @@
 // YourSpace Creative Labs - Discord Integration Hook
 import { useState, useEffect } from 'react'
 import { useAuth } from './useAuth'
-import { supabase } from '../lib/supabase'
+import { supabase } from '@/lib/supabaseClient'
 import toast from 'react-hot-toast'
 
 interface DiscordProfile {

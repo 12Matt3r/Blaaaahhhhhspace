@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { WidgetConfig } from '../../../hooks/useProfileBuilder'
 import { ShoppingBagIcon, CurrencyDollarIcon, StarIcon, HeartIcon } from '@heroicons/react/24/outline'
 import { useAuth } from '../../../hooks/useAuth'
-import { supabase } from '../../../lib/supabase'
+import { supabase } from '@/lib/supabaseClient'
 
 interface ShopWidgetProps {
   widget: WidgetConfig

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Home, Search, Bell, Mail, Bookmark, User, Settings, MoreHorizontal, Plus, LogOut } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 
 interface NavigationItem {
   title: string;

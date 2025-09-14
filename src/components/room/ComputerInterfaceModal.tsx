@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { useContent } from '../../hooks/useContent'
-import { supabase } from '../../lib/supabase'
+import { supabase } from '@/lib/supabaseClient'
 import {
   XMarkIcon,
   ComputerDesktopIcon,

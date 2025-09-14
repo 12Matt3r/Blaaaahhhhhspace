@@ -490,7 +490,7 @@ describe('AI-Assisted Content Curation', () => {
       
       expect(screen.getByTestId('ai-curation-dashboard')).toBeInTheDocument();
       expect(screen.getByText('Neural Curation Engine')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('Neural Beat Architect')).toBeInTheDocument();
+      expect(screen.getByText('Neural Beat Architect')).toBeInTheDocument();
     });
     
     it('should display curation status information', () => {

@@ -326,7 +326,7 @@ describe('Blockchain Integration & NFT Marketplace', () => {
       
       expect(titleInput).toHaveValue('Custom Cyberpunk Art');
       expect(descriptionInput).toHaveValue('Unique digital artwork with embedded audio');
-      expect(royaltyInput).toHaveValue('10');
+      expect(royaltyInput).toHaveValue(10);
     });
     
     it('should mint NFT with correct parameters', async () => {
